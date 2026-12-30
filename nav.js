@@ -18,6 +18,8 @@ document.addEventListener('click', e => {
 const HEAR = {};                                                    // arrive · leave · left · stop · sub
 const on_ = (k, f) => (HEAR[k] = HEAR[k] || []).push(f);
 addEventListener('message', e => { if (e.source === parent && e.data) for (const k in e.data) (HEAR[k] || []).forEach(f => f(e.data[k])); });
+/* 닫히기 전에 그림 메모리를 바로 돌려준다 */
+window.bye = () => { for (const c of document.querySelectorAll('canvas')){ try { const g = c.getContext('webgl'), x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {} c.width = c.height = 0; } for (const a of document.images) a.removeAttribute('src'); };
 addEventListener('load', () => tell({ready: 1}));
 /* Esc: 열려 있는 것(곡 목록·선물·수첩·사진)이 있으면 그것만 닫고, 없으면 첫 페이지로 */
 let escHeld = false;

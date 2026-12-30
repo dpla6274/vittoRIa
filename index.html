@@ -11,6 +11,7 @@ html,body{height:100%;overflow:hidden;background:#e9e0cd;overscroll-behavior:non
 #v{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden}
 #cam{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
 #paper{position:absolute;overflow:hidden;pointer-events:none;isolation:isolate;background:#f0e9dd url(img/paper.webp) var(--start) 200px / var(--stock) var(--high)}
+html.mo #paper{background-image:url(img/paper-back-mo.webp)}
 #grain{display:flex;position:absolute;top:200px;height:var(--high);opacity:.45;mix-blend-mode:multiply}
 #grain i{flex:none;width:calc(var(--high) * 3);height:100%;background:url(img/music-paper.webp) 0 0/100% 100%}
 #grain i:nth-child(even){transform:scaleX(-1)}
@@ -54,6 +55,7 @@ const KEEP_PLAYING = false;  // 다른 페이지로 옮겨도 노래를 계속 �
 
 const $ = id => document.getElementById(id), PAGES = ['main', 'maria', 'vittorio', 'music', 'news'];
 const mobile = () => innerWidth / innerHeight <= 1, M = mobile();
+document.documentElement.classList.toggle('mo', M); try { sessionStorage.removeItem('song'); } catch (e) {}
 const EASE = 'cubic-bezier(.7,0,.2,1)', still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const parse = () => { const [p, s] = location.hash.slice(1).split('-'); return [PAGES.includes(p) ? p : 'main', s || '']; };
 let [at, sub] = parse(), busy = false, POS = {}, next = null;
@@ -70,10 +72,10 @@ function place(){
   put('maria', -gap - pw, 0, pw + ext, H);
   put('vittorio', W + gap - ext, 0, pw + ext, H);
   put('music', -gap - W, 0, W + ext, H);
-  put('paper', -gap - pw - W, -200, 3 * W + 2 * (gap + pw), H + 400);
+  put('paper', -gap - pw - (M ? 0 : W), -200, (M ? 1 : 3) * W + 2 * (gap + pw), H + 400);
   // 공통 바탕의 결은 카메라와 함께 움직이고, 긴 화면에서도 경계가 보이지 않는다.
   const paper=$('paper'), grain=$('grain');
-  paper.style.setProperty('--start',pw+'px');
+  paper.style.setProperty('--start',(M ? pw - W : pw)+'px');
   paper.style.setProperty('--stock',pw+'px');
   paper.style.setProperty('--high',H+'px');
   const tile = 3*H, mid = paper.offsetWidth/2;
@@ -92,8 +94,17 @@ const tellAll = m => PAGES.forEach(id => say(id, m));
 
 /* 페이지 불러오기: 보이는 것부터, 나머지는 뒤에서 미리 */
 const ready = {}, waiting = {};
-function load(id){ const f = $(id); if (!f.src) f.src = id + '.html' + (M ? '?m=1' : ''); return ready[id] ? Promise.resolve() : new Promise(r => { (waiting[id] = waiting[id] || []).push(r); setTimeout(r, 6000); }); }
-async function preload(){ for (const id of ['music', 'maria', 'vittorio', 'news', 'main']) if (id !== at) await load(id); }
+function load(id){ const f = $(id); if (!f.src) f.src = id + '.html' + (M ? '?m=1' : ''); return ready[id] ? Promise.resolve() : new Promise(r => { (waiting[id] = waiting[id] || []).push(r); setTimeout(r, M ? 3500 : 6000); }); }
+/* 폰은 메모리가 적어서, 보고 있는 페이지와 첫 페이지만 남기고 나간 페이지는 닫는다 (한꺼번에 열어 두면 사파리가 페이지를 강제로 끈다) */
+function tidy(){
+  if (!M) return; const keep = ['main', at, KEEP_PLAYING ? 'music' : at, at === 'news' ? under : at];
+  for (const id of PAGES){ const f = $(id); if (keep.includes(id) || !f.getAttribute('src')) continue;
+    try { f.contentWindow.bye(); } catch (e) {}
+    const n = f.cloneNode(false); n.removeAttribute('src'); f.replaceWith(n); ready[id] = 0; waiting[id] = []; }
+}
+const SOON = ['maria.html?m=1', 'vittorio.html?m=1', 'music.html?m=1', 'news.html?m=1', 'news.js', 'news/news-map.js', 'music.js', 'music-tracks.js', 'img/maria-photo.webp', 'img/vittorio-photo.webp', 'img/maria-bg-mo.webp', 'img/vittorio-bg-mo.webp', 'img/paper-mo.webp', 'img/newsprint-mo.webp', 'img/tt-dots-mo.webp', 'img/cover.webp', 'news/mo-front.webp', 'news/mo-head.webp', 'img/maria-earrings.js', 'img/vittorio-notebook.js'];
+async function preload(){ if (M){ if (location.protocol !== 'file:') for (const u of SOON) try { await (await fetch(u)).blob(); } catch (e) {} return; }      // 폰: 파일만 받아 두고 펼치지는 않는다
+  for (const id of ['music', 'maria', 'vittorio', 'news', 'main']) if (id !== at) await load(id); }
 
 const last = () => at === 'news' ? under : at;
 let under = 'main';                                                  // 신문 아래에 깔려 있는 페이지
@@ -115,7 +126,7 @@ async function move(n, s = ''){
     const a = $('cam').animate({transform: [T(POS[from]), T(POS[n])]}, {duration: D, easing: EASE, fill: 'both'}); await end(a);
     $('cam').style.transform = T(POS[n]); a.cancel();
   }
-  busy = false; say(from, {left: 1}); say(n, {arrive: 1});
+  busy = false; say(from, {left: 1}); say(n, {arrive: 1}); tidy();
   try { $(n).contentWindow.focus(); } catch (e) {}
   if (next){ const q = next; next = null; move(...q); }
 }

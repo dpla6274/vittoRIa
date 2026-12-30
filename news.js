@@ -126,14 +126,15 @@ document.addEventListener('click', e => {
 /* 휠·키보드·손가락으로 면 넘기기 (갤러리 위에서는 갤러리만 움직인다) */
 if (!MO){
   let lock = 0, sum = 0, idle = 0;
+  const flip = d => { if (pg) goTo(pg + d); };                       // 1면에서는 스크롤로 넘어가지 않는다. 이야기 면은 손 사진을 눌러야 열린다
   addEventListener('wheel', e => {
     if ($('snow').open || e.ctrlKey) return; if (pg === 0 && e.target.closest('#gal')) return;
     const now = performance.now(); if (now - idle > 180) sum = 0; idle = now; if (now < lock) return; sum += e.deltaY;
-    if (Math.abs(sum) > 30){ goTo(pg + Math.sign(sum)); sum = 0; lock = now + 1000; }
+    if (Math.abs(sum) > 30){ flip(Math.sign(sum)); sum = 0; lock = now + 1000; }
   }, {passive: true});
-  addEventListener('keydown', e => { if ($('snow').open || e.target.closest('#track')) return; const d = {ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1}[e.key]; if (d){ e.preventDefault(); goTo(pg + d); } if (e.key === ' ' && !e.target.closest('button,a')){ e.preventDefault(); toggle(); } });
+  addEventListener('keydown', e => { if ($('snow').open || e.target.closest('#track')) return; const d = {ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1}[e.key]; if (d){ e.preventDefault(); flip(d); } if (e.key === ' ' && !e.target.closest('button,a')){ e.preventDefault(); toggle(); } });
   let ty = null; addEventListener('touchstart', e => ty = $('snow').open || pg === 0 && e.target.closest('#gal') ? null : e.touches[0].clientY, {passive: true});
-  addEventListener('touchend', e => { if (ty == null) return; const d = ty - e.changedTouches[0].clientY; if (Math.abs(d) > 50) goTo(pg + Math.sign(d)); });
+  addEventListener('touchend', e => { if (ty == null) return; const d = ty - e.changedTouches[0].clientY; if (Math.abs(d) > 50) flip(Math.sign(d)); });
 }
 
 /* ── 재생바 ── */

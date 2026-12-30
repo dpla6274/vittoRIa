@@ -85,7 +85,7 @@ function setStill(i){ cover_(); still.removeAttribute('src'); still.classList.to
 const peek = i => { i = (i + TRACKS.length) % TRACKS.length; if (vid[i]) new Image().src = frame(vid[i], true); };       // 앞뒤 곡 장면은 미리
 function soon(){ clearTimeout(reveal); clearTimeout(bare); const ok = () => { const d = player.getDuration(), t = player.getCurrentTime(); return vst === 1 && !(d && d - t < 4); };
   const open = n => { if (!ok()) return; if (still.complete && still.naturalWidth > 120 || n > 24) screen_(true); else reveal = setTimeout(() => open(n + 1), 100); };
-  open(0); bare = setTimeout(() => { if (vst === 1) still.classList.add('off'); }, 4400); peek(cur + 1); peek(cur - 1); }
+  open(0); bare = setTimeout(() => { if (vst === 1) still.classList.add('off'); }, 4400); peek(cur + 1); if (!MO) peek(cur - 1); }
 function frameVideo(i){ const [z, x, b] = TRACKS[i].view || [1, .5, 1.2], k = z * 1012 / 506; $('vid').style.transform = `translate(${500 - 900 * k * x}px,0) scale(${k})`; $('vid').style.filter = `grayscale(1) contrast(1.14) brightness(${b}) blur(${(.6 / k).toFixed(2)}px)`; }
 const dust = $('du').getContext('2d'); dust.scale(.5, .5); let fr = 0, lastF = 0, scr = [];
 function reel(n){
@@ -103,7 +103,8 @@ function reel(n){
 /* ── 들어오고 나갈 때 ── */
 let here = false;
 on_('arrive', () => { here = true; if (AUTOPLAY && !playing && !byHand) begin(); });
-on_('leave', () => { closeList(); });
+let resume = 0;
+on_('leave', () => { closeList(); if (MO) try { sessionStorage.song = JSON.stringify([cur, P.time()]); } catch (e) {} });       // 폰은 나가면 페이지가 닫히므로 듣던 자리를 적어 둔다
 on_('left', () => { here = false; });
 on_('stop', () => stopSound());
 
@@ -129,7 +130,7 @@ function showTrack(i, dir = 0){
   if (!dir || calm) return; const d = y0 - $('x').offsetTop, o = {duration: 420, easing: 'cubic-bezier(.3,0,.2,1)'};
   $('now').animate({opacity: [0, 1]}, {duration: 320}); $('w').animate({opacity: [0, 1]}, {duration: 420}); if (d) for (const e of [$('x'), document.querySelector('.bar')]) e.animate({transform: [`translateY(${d}px)`, 'none']}, o);   // 제목 길이가 달라지면 종이가 미끄러져 자리를 잡는다
 }
-showTrack(0);
+{ let s = [0, 0]; if (MO) try { s = JSON.parse(sessionStorage.song || '[0,0]'); } catch (e) {} showTrack(TRACKS[s[0]] ? s[0] : 0); resume = s[1]; }
 document.fonts.ready.then(titleFit);
 
 /* 제목은 첫 페이지로, 가수 이름은 올리면(폰은 누르면) 곡 목록을 연다. */
@@ -248,6 +249,7 @@ let raf = 0, byHand = false, poke = 0;     // byHand: 직접 멈춘 상태
 function setPlaying(p){
   playing = p; col.classList.toggle('on-air', p); clearInterval(raf); clearTimeout(calmT);
   startT = p || byHand ? 0 : startT;
+  if (p && resume > 2){ const t = resume; resume = 0; setTimeout(() => P.seek(t), 0); }
   if (p){ tell({playing: 1}); byHand = false; raf = setInterval(paint, 250); arm('play'); spin(true); }
   else calmT = setTimeout(() => { if (!playing && !starting()){ arm('up'); spin(false); } }, byHand ? 0 : 500);
   paint();
@@ -269,7 +271,7 @@ function play(i){
 function load_(i){ if (shown !== i){ screen_(false, 1); shown = i; setStill(i); frameVideo(i); player.loadVideoById(vid[i]); } else { cover_(); player.playVideo(); } }
 let off = false;                           // 다른 페이지로 나가 있는 동안은 아무것도 틀지 않는다
 function stopSound(){ off = true; queued = null; startT = 0; clearTimeout(poke); clearTimeout(calmT); P.pause(); setPlaying(false); arm('up'); spin(false); }
-function choose(i, dir = 0){ byHand = false; if (i !== cur && !useFile && playing) player.pauseVideo(); if (th < .02) arm('up'); showTrack(i, dir); play(i); if (th > .02) arm('play'); }
+function choose(i, dir = 0){ byHand = false; resume = 0; if (i !== cur && !useFile && playing) player.pauseVideo(); if (th < .02) arm('up'); showTrack(i, dir); play(i); if (th > .02) arm('play'); }
 const step = d => choose((cur + d + TRACKS.length) % TRACKS.length, d);
 let errs = 0; const next = () => { if (!off && errs++ < TRACKS.length) step(1); };
 function toggle(){ if (playing){ byHand = true; P.pause(); setPlaying(false); } else { off = byHand = false; if (loaded !== cur || !P.ok()) play(cur); else { warm(); P.play(); } arm('play'); } }

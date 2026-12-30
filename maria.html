@@ -70,7 +70,7 @@ const MUSIC  = "music/snowbound.mp3";   // 배경음악 파일
 const VOLUME = 60;            // 음량 0 ~ 100
 const HOME   = "index.html";  // 이름을 누르면 갈 곳
 /* ============================================= */
-</script><script src="christmas.js"></script><script src="img/maria-earrings.js"></script><script src="img/maria-gifts.js" defer></script><script>
+</script><script src="christmas.js"></script><script src="img/maria-earrings.js"></script><script>document.write('<script src="img/maria-gifts'+(MO?'-mo':'')+'.js" defer><\/script>')</script><script>
 
 const PG=MO?{"box": [132, 48, 615, 509], "lines": [[140, 56, 739, 291], [217, 314, 739, 549]], "W": 780, "H": 3440}:{"box": [624, 64, 615, 509], "lines": [[632, 72, 1231, 307], [709, 330, 1231, 565]], "W": 2400, "H": 1500},EO=MO?[-597,-8]:[0,0];       // EO: where the earrings sit on this layout
 const D=EARRINGS;
@@ -139,15 +139,15 @@ let GI=[];const ginit=()=>{GD=GIFTS;GI=GD.map(g=>{const q=GF.p[g.n];if(q)g={...g
  let s=0,th=0,x=g.x,y=g.y,t=0;const h0=g.hh[0],P=[[0,x,y,0,0]];while(s<S){const d=2,h=hh(th),v=Math.sqrt(Math.max(150*150*Math.min(1,s/40)+v1*v1*.8,v1*v1+2*A*s-2*K*Math.max(0,h-h0)));const yaw=g.a+(y0-g.a)*sm(Math.min(1,s/S));t+=d/v;s+=d;th-=d/Math.max(6,h)*180/Math.PI;x-=d*Math.cos(yaw*R);y+=d*Math.sin(yaw*R);P.push([t,x,y,g.a-yaw,th])}
  o.dur=t;o.P=P.reverse().map(p=>[t-p[0],...p.slice(1)]);o.v1=v1/h0*180/Math.PI;return o})};
 function pose(g){const P=g.P,t=g.T;let a=0,b=P.length-1;while(b-a>1){const m=(a+b)>>1;P[m][0]<=t?a=m:b=m}const q=Math.max(0,Math.min(1,(t-P[a][0])/(P[b][0]-P[a][0]||1)));return P[a].map((v,i)=>lerp(v,P[b][i],q))}
-const gload=()=>Promise.all(GI.flatMap(g=>['src','sh','q','qs'].filter(q=>g[q]).map(async q=>{const i=new Image;i.src=g[q];await i.decode();
- if(q==='src'){const c=document.createElement('canvas');c.width=g.w/2;c.height=g.h/2;const x=c.getContext('2d',{willReadFrequently:true}),z=g.fr.length?g.fr.indexOf(0):0;x.drawImage(i,z%g.c*g.w*1.5,(z/g.c|0)*g.h*1.5,g.w*1.5,g.h*1.5,0,0,c.width,c.height);g.m=x.getImageData(0,0,c.width,c.height)}
- g['_'+q]=gtex(i);g[q]=1}))).then(()=>{for(const g of GI)for(const q of['_src','_sh','_q','_qs'])if(g[q])put([[g[q],1,1,0,8,8,0,0,1]],4,4,0,1);gdraw();G2.finish()});
+let turn_=Promise.resolve();const gload=()=>Promise.all(GI.flatMap(g=>['src','sh','q','qs'].filter(q=>g[q]).map(async q=>{let done_;if(MO){const w=turn_;turn_=new Promise(r=>done_=r);await w}const i=new Image;i.src=g[q];await i.decode();
+ if(q==='src'){const c=document.createElement('canvas');c.width=g.w/2;c.height=g.h/2;const x=c.getContext('2d',{willReadFrequently:true}),z=g.fr.length?g.fr.indexOf(0):0;iw=i.width/g.c,ih=i.height/Math.ceil(g.k/g.c);x.drawImage(i,z%g.c*iw,(z/g.c|0)*ih,iw,ih,0,0,c.width,c.height);g.m=x.getImageData(0,0,c.width,c.height)}
+ g['_'+q]=gtex(i);g[q]=1;i.src='';done_&&done_()}))).then(()=>{for(const g of GI)for(const q of['_src','_sh','_q','_qs'])if(g[q])put([[g[q],1,1,0,8,8,0,0,1]],4,4,0,1);gdraw();G2.finish()});
 function onGift(x,y,pad){if(!Gopen)return null;[x,y]=toG(x,y);for(let i=GI.length;i-->0;){const g=GI[i];if(!g.m||!g.done)continue;const at=(a,b)=>{const u=Math.round((a-g.x+g.w/2)/2),v=Math.round((b-g.y+g.h/2)/2);return u>=0&&v>=0&&u<g.m.width&&v<g.m.height&&g.m.data[(v*g.m.width+u)*4+3]>110};
  if(g.flat&&Math.hypot(x-g.x,y-g.y)<56+pad)return g;
  for(let r=0;r<=pad+(g.n==='bow'?8:0);r+=4)for(let q=0;q<(r?12:1);q++)if(at(x+r*Math.cos(q*.5236),y+r*Math.sin(q*.5236)))return g}return null}
 function gwake(){if(!grun){grun=true;gl0=0;requestAnimationFrame(gtick)}}
-let gready=false,gwant=false;
-function gifts(on){if(!gready){gwant=on;return}Gopen=on;for(const g of GI){if(!on)g.done=false;else if(g.T<=0)g.T=g.n==='b1'?-.24:0}gwake()}
+let gready=false,gwant=false,openGifts=null;
+function gifts(on){if(!gready){gwant=on;if(on&&openGifts)openGifts();return}Gopen=on;for(const g of GI){if(!on)g.done=false;else if(g.T<=0)g.T=g.n==='b1'?-.24:0}gwake()}
 function tap(g,x,y){[x,y]=toG(x,y);const ax=[Math.cos(g.a*R),-Math.sin(g.a*R)],side=(x-g.x)*ax[0]+(y-g.y)*ax[1]<0?-1:1,q=calm?.35:1;       // press a side: that side dips
  if(g.n==='cat')g.rv+=side*128*q;else if(g.n==='violin'){g.rv+=side*118*q;g.tv+=side*9*q}else if(g.n==='bow'){g.tv+=((y-g.y)<0?-1:1)*46*q;g.hv+=70*q}else{g.wt=1.02;g.hv+=60*q}gwake()}      // a button only rattles down again
 function gstep(g,h){
@@ -202,7 +202,7 @@ S.addEventListener('pointerleave',()=>$('n').classList.remove('on'));
 let tch=false;S.addEventListener('pointerdown',v=>{tch=v.pointerType=='touch';if(tch)$('n').classList.toggle('on',inName(...at(v)))});for(const k of['pointerup','pointercancel'])addEventListener(k,()=>{if(tch)$('n').classList.remove('on')});
 S.addEventListener('click',v=>{if(!v.detail)return;const p=at(v),i=which(...p,tch?16:0);if(!window.ready)return;if(i>=0){hit(i,...p);act(i)}else{const g=onGift(...p,tch?12:0);if(g)tap(g,...p);else if(Gopen)gifts(false);else if(inName(...p))go(HOME)}});
 Promise.all([...E.flatMap(e=>[tex(e.link.src).then(t=>e.link.t=t),...e.fr.map(k=>tex(k.src).then(t=>k.t=t)),...e.ch.map(k=>tex(k.src).then(t=>k.t=t))])]).then(()=>{draw();window.ready=1;
- const go=()=>{if(xmas)return;ginit();gload().then(()=>{gready=true;window.gready=1;if(gwant)gifts(true)})};document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go();
+ const go=()=>{if(xmas)return;ginit();gload().then(()=>{gready=true;window.gready=1;if(gwant)gifts(true)})};const go1=()=>{if(!MO)return go();openGifts=()=>{openGifts=null;go()};if(gwant)openGifts()};document.readyState==='loading'?addEventListener('DOMContentLoaded',go1):go1();
  [0,1].forEach(i=>$('e'+i).addEventListener('click',v=>{if(!v.detail){hit(i);act(i)}}))});window.escBusy=()=>Gopen||!!document.querySelector('#package.unwrapped');addEventListener('keydown',e=>{if(e.key==='Escape'&&Gopen)gifts(false)});
 addEventListener('resize',()=>{if(!run)draw()});
 window.T={E,step,draw,hit,get GI(){return GI},gdraw,gifts,tap,gstep,get open(){return Gopen}};
