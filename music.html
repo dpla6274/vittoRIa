@@ -35,14 +35,13 @@ body{color:#1e1a18;user-select:none;-webkit-user-select:none;-webkit-tap-highlig
 #now{align-self:flex-start;max-width:100%}
 #heading{position:relative}
 #t{cursor:pointer;font:400 172px/.93 Y;filter:url(#fH);margin:0 0 24px;text-wrap:balance;transition:color .2s}
-#a{appearance:none;position:relative;display:block;width:fit-content;max-width:100%;color:inherit;cursor:pointer;border:0;padding:0;text-align:left;background:none;transition:color .16s;font:20px/1.2 CP;-webkit-text-stroke:.45px;filter:url(#fS)}#a::after{content:"";position:absolute;inset:-10px -6px}#a b{font-weight:400;margin-right:16px}
-#a[aria-expanded=true]{color:#8a1c28}
-@media(hover:hover){#t:hover{color:#8a1c28}}
-.bar{position:relative;z-index:1;display:flex;align-items:center;gap:20px;height:30px;margin-top:28px;flex:none}
-.bar button{all:unset;cursor:pointer;padding:11px 8px;margin:-11px -8px;outline-offset:2px}.bar svg{fill:#1e1a18;display:block}
+#a{width:fit-content;cursor:pointer;padding:10px 16px 10px 0;margin:-10px 0;transition:color .2s;font:20px/1.2 CP;-webkit-text-stroke:.45px;filter:url(#fS)}#a b{font-weight:400;color:#8a1c28;margin-right:16px}
+@media(hover:hover){#t:hover,#a:hover{color:#8a1c28}}.list #a{color:#8a1c28}   /* 가수 이름에 올리면 붉어지면서 곡 목록이 뜬다 */
+.bar{position:relative;z-index:2;display:flex;align-items:center;gap:20px;height:30px;margin-top:28px;flex:none}
+.bar button{all:unset;cursor:pointer;padding:6px;margin:-6px;outline-offset:2px}.bar svg{fill:#1e1a18;display:block}
 .bar button:focus-visible,.tr:focus-visible,#t:focus-visible,#a:focus-visible,.vol:focus-visible{outline:2px solid #8a1c28}
 .i-pause,.on-air .i-play{display:none!important}.on-air .i-pause{display:block!important}
-.tr{flex:1;height:30px;position:relative;cursor:pointer;touch-action:none;outline:0}.tr i,.tr b{pointer-events:none}.tr:after{content:"";position:absolute;inset:-7px 0}.tr:before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:#1e1a18}.tr i{position:absolute;left:0;top:12px;height:6px;width:0;background:#8a1c28}.tr b{position:absolute;left:0;top:6px;width:4px;height:18px;margin-left:-2px;background:#8a1c28}
+.tr{flex:1;height:30px;position:relative;cursor:pointer;touch-action:none;outline:0}.tr:before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:#1e1a18}.tr i{position:absolute;left:0;top:12px;height:6px;width:0;background:#8a1c28}.tr b{position:absolute;left:0;top:6px;width:4px;height:18px;margin-left:-2px;background:#8a1c28}
 .tm{font:17px/1 CP;-webkit-text-stroke:.35px;white-space:nowrap}
 .vol{display:flex;align-items:flex-end;height:22px;cursor:pointer;outline:0}.vol s{width:6px;height:100%;display:flex;align-items:flex-end;text-decoration:none}.vol s:before{content:"";width:3px;height:var(--h);background:#1e1a18}.vol s:not(.on):before{background:#a89f90}
 #x{margin-top:34px;position:relative}
@@ -66,7 +65,7 @@ body{color:#1e1a18;user-select:none;-webkit-user-select:none;-webkit-tap-highlig
 .mo #g{width:390px}.mo #set{width:390px;transform-origin:195px 165px}.mo #dots{left:-120px;top:-60px;width:630px;height:904px;background-image:url(img/tt-dots-mo.webp)}
 .mo #art{transform:translate(7.307px,6.199px) scale(0.164282)}
 .mo #c{left:24px;width:342px}
-.mo #now{align-self:stretch;touch-action:pan-y}.mo #t{margin-bottom:12px;filter:url(#fHm)}.mo #a{font-size:16px;margin-top:10px}
+.mo #now{align-self:stretch;touch-action:pan-y}.mo #t{margin-bottom:12px;filter:url(#fHm)}.mo #a{font-size:16px;margin:0 0 -10px}
 .mo .bar{gap:18px;margin-top:18px}.mo .vol{display:none}.mo .tm{font-size:14px}.mo #x{margin-top:18px}
 .mo #note{left:-22px;top:4px;width:455px;transform-origin:0 0}.mo #note>img{width:574.7px}
 .mo #w,.mo #l{left:58px}.mo #w{width:300px}.mo #w .en.ty{font-size:17px}.mo #l{width:310px}
@@ -121,7 +120,7 @@ body{color:#1e1a18;user-select:none;-webkit-user-select:none;-webkit-tap-highlig
       <div id="heading">
         <h1 id="t" role="link" tabindex="0" aria-label="첫 페이지로"></h1>
       </div>
-      <button type="button" id="a" aria-controls="l" aria-expanded="false"></button>
+      <div id="a" role="button" tabindex="0" aria-controls="l" aria-expanded="false"></div>
     </div>
     <div class="bar">
       <button id="bPrev" aria-label="이전 곡"><svg width="17" height="17" viewBox="0 0 14 14"><path d="M13 1v12L4.5 7z"/><rect x="1.5" y="1" width="2" height="12"/></svg></button>
@@ -135,6 +134,6 @@ body{color:#1e1a18;user-select:none;-webkit-user-select:none;-webkit-tap-highlig
   </section>
 </div>
 <script src="music-tracks.js"></script>
-<script src="music.js?v=20261230b"></script>
+<script src="music.js"></script>
 </body>
 </html>
