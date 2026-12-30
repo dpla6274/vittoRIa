@@ -46,12 +46,14 @@ function decorate(){
  link.classList.add('anniversary');
  const panel=link.closest('.pg');
  const x=parseFloat(link.style.left),y=parseFloat(link.style.top),w=parseFloat(link.style.width),h=parseFloat(link.style.height);
- if(dateKey===1231)link.classList.add('birthday');
  if(snowDay){
    const ad=document.createElement('button');
    ad.className='mercury';ad.setAttribute('aria-label','Mercury — 눈길의 사진 보기');
    Object.assign(ad.style,{top:(y+h+5)+'px',left:x+'px',width:w+'px',bottom:'8px'});
    ad.onclick=()=>{const pop=$('snow');$('snowFlip').setAttribute('aria-pressed','false');pop.showModal()};
+   const img=panel.querySelector('img');
+   ad.style.setProperty('--ink','url("'+img.src+'") -'+x+'px -'+(y+h+5)+'px / '+img.offsetWidth+'px '+parseFloat(img.style.height)+'px no-repeat');
+   if(dateKey===1231)ad.classList.add('birthday');
    panel.appendChild(ad)
  }
 }

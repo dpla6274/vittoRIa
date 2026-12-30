@@ -57,11 +57,12 @@ html.pc body:before{content:"";position:fixed;width:100vh;height:100vw;left:50%;
 .mo .below{margin-top:10px}
 .mo .below .h:first-of-type,.mo .below .h:last-of-type{display:none}
 /* 제목에 마우스를 올리면 글자가 붉은 잉크로 */
-.h:before{content:"";position:absolute;inset:0;background:var(--ink);filter:url(#red);opacity:0;transition:opacity .2s}
-@media(hover:hover){.h:hover:before{opacity:1}.h:has(+.text:hover):before{opacity:1}}.h:focus-visible:before,.anniversary.birthday:before{opacity:1}
+.h:before,.mercury:before{content:"";position:absolute;inset:0;background:var(--ink);filter:url(#red);opacity:0;transition:opacity .2s}
+@media(hover:hover){.h:hover:before{opacity:1}.h:has(+.text:hover):before,.mercury:hover:before{opacity:1}}.h:focus-visible:before,.mercury:focus-visible:before,.mercury.birthday:before{opacity:1}   /* 12월 31일에는 머큐리 광고가 붉다 */
 .mercury{position:absolute;border:none;background:none;cursor:pointer}
 #snow{position:fixed;inset:0;margin:auto;border:0;background:none;overflow:visible;padding:0}
 #snow::backdrop{background:#211a124d}
+#snowFlip:focus-visible{outline:0}
 #snowFlip{display:block;border:0;background:none;perspective:1600px;width:min(86vw,68vh,680px);aspect-ratio:1.51;cursor:pointer;transform:rotate(-4deg);filter:drop-shadow(3px 10px 8px #100b0759)}
 #snowFlip img{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;transition:transform .65s;transform:rotateY(0deg)}
 #snowFlip img+img{transform:rotateY(-180deg)}
