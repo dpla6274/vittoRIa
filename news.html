@@ -56,8 +56,9 @@ html.pc body:before{content:"";position:fixed;width:100vh;height:100vw;left:50%;
 .mo #gal+.gap{height:12px}
 .mo .below{margin-top:10px}
 .mo .below .h:first-of-type,.mo .below .h:last-of-type{display:none}
-.anniversary:before{content:"";position:absolute;inset:0;background:#97141f;-webkit-mask:var(--letters);mask:var(--letters);opacity:0}
-.anniversary:hover:before,.anniversary.birthday:before,.anniversary:focus-visible:before{opacity:1}
+/* 제목에 마우스를 올리면 글자가 붉은 잉크로 */
+.h:before{content:"";position:absolute;inset:0;background:var(--ink);filter:url(#red);opacity:0;transition:opacity .2s}
+@media(hover:hover){.h:hover:before{opacity:1}.h:has(+.text:hover):before{opacity:1}}.h:focus-visible:before,.anniversary.birthday:before{opacity:1}
 .mercury{position:absolute;border:none;background:none;cursor:pointer}
 #snow{position:fixed;inset:0;margin:auto;border:0;background:none;overflow:visible;padding:0}
 #snow::backdrop{background:#211a124d}
@@ -79,6 +80,7 @@ html.pc body:before{content:"";position:fixed;width:100vh;height:100vw;left:50%;
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="red" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix values="0 0 0 0 .592 0 0 0 0 .078 0 0 0 0 .122 0 0 0 1 0"/></filter></svg>
 <div id="z"></div>
 <div class="sr">The New York Times. GUN BATTLE ERUPTS AT SALVATORE MANSION ON UPPER EAST SIDE; GIANCARLO SALVATORE MISSING, SILVIO REPORTEDLY ASSUMES TEMPORARY CONTROL
 Gunfire broke the quiet of the Upper East Side shortly after midnight yesterday when a battle erupted at the Salvatore mansion, leaving the household in disorder and its master unaccounted for.
@@ -119,7 +121,7 @@ FIN [We need to move. Now. North, then west. There&#x27;s a train line past the 
 <div id="yt" aria-hidden="true"></div>
 <script>
 /* ================= 바꾸는 곳 ================= */
-const SONG   = "https://www.youtube.com/watch?v=aCi59-y6dNg";   // 신문 재생바의 노래. 유튜브 주소나 파일("music/song.mp3")
+const SONG   = "https://www.youtube.com/watch?v=4yfAxRXzbag";   // Into Paris. 신문 재생바의 노래. 유튜브 주소나 파일("music/song.mp3")
 const VOLUME = 70;                                               // 0 ~ 100
 const HAND   = "";      // 손 사진: 비워 두면 3·4면 이야기로 넘어간다. 다른 주소를 넣어도 된다
 const FOOT   = "https://dpla.tistory.com/category/VITTORIO/PLATTSBURGH%201941";   // 발 사진을 누르면 갈 곳

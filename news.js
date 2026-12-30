@@ -30,15 +30,22 @@ function openingPhotos(){
 
  return '<div class="opening">'+photos[0]+'<div class="partner">'+photos[1]+'<div class="others">'+photos.slice(2).join('')+'</div></div></div>';
 }
+/* 글씨 그림에서 그 제목 자리만 잘라 붉게 덮을 준비 */
+function inked(){
+ for(const a of Z.querySelectorAll('.pg .h,#up')){
+  if(a.closest('#gal'))continue; const p=a.previousElementSibling;
+  if(p&&p.href===a.href){a.classList.add('text');continue}      // 본문까지 눌리는 기사는 본문 대신 제목만 붉게
+  const box=a.parentElement,img=box.querySelector('img');if(!img)continue;
+  a.style.setProperty('--ink','url("'+img.src+'") -'+parseFloat(a.style.left)+'px -'+parseFloat(a.style.top)+'px / '+img.offsetWidth+'px '+parseFloat(img.style.height)+'px no-repeat');
+ }
+}
 function decorate(){
+ inked();
  const link=Z.querySelector('a[aria-label="Happy 31"]');
  if(!link||link.classList.contains('anniversary'))return;
  link.classList.add('anniversary');
- const panel=link.closest('.pg'),art=panel.querySelector('img');
+ const panel=link.closest('.pg');
  const x=parseFloat(link.style.left),y=parseFloat(link.style.top),w=parseFloat(link.style.width),h=parseFloat(link.style.height);
- const area=MO?390:1600;
- const mask='url("'+art.src+'") -'+x+'px -'+y+'px / '+area+'px '+panel.style.height+' no-repeat';
- link.style.setProperty('--letters',mask);
  if(dateKey===1231)link.classList.add('birthday');
  if(snowDay){
    const ad=document.createElement('button');

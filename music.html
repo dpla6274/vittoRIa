@@ -30,6 +30,7 @@ body{color:#1e1a18;user-select:none;-webkit-user-select:none;-webkit-tap-highlig
 #film>*,#scr>img{position:absolute;inset:0;width:100%;height:100%}
 #sway{inset:-6px!important;width:auto!important;height:auto!important}
 #vid{position:absolute;left:0;top:0;width:900px;height:506px;transform-origin:0 0;pointer-events:none}#vid iframe{width:100%;height:100%;border:0;display:block}
+#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;transition:opacity .6s}#still.tall{object-fit:contain}#still.off{opacity:0}   /* 영상의 한 장면: 유튜브 버튼이 사라질 때까지 영상 위에 덮어 둔다 */
 #cvr{transition:opacity 1.1s}.show #cvr{opacity:0}.cut #cvr{transition-duration:.18s}
 #c{position:absolute;left:960px;width:560px;display:flex;flex-direction:column}
 #now{align-self:flex-start;max-width:100%}
@@ -101,7 +102,7 @@ body{color:#1e1a18;user-select:none;-webkit-user-select:none;-webkit-tap-highlig
     <div id="art">
       <div id="back"></div>
       <div id="scr">
-        <div id="film"><div id="sway"><div id="vid"><div id="yt"></div></div></div>
+        <div id="film"><div id="sway"><div id="vid"><div id="yt"></div><img id="still" class="off" alt="" draggable="false"></div></div>
           <div style="background:#efdfbd;mix-blend-mode:multiply"></div><div style="background:#1c1510;mix-blend-mode:screen"></div>
           <div id="gr" style="background:url(img/tt-grain.webp) 0 0/760px;mix-blend-mode:overlay;opacity:.62"></div>
           <canvas id="du" width="500" height="500"></canvas>

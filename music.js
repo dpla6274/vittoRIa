@@ -22,8 +22,14 @@ function fit(){
 function titleFit(){
   const t = $('t'), max = MO ? 76 : Math.min(172, V * .2), min = MO ? 40 : 60;
   let f = max; for (;;){ t.style.fontSize = f + 'px'; const lines = Math.round(t.offsetHeight / (f * .93)); if ((lines <= 2 && t.scrollWidth <= t.clientWidth + 1) || f <= min) break; f -= MO ? 2 : 4; }
+  // g, 쉼표처럼 아래로 내려오는 글자가 마지막 줄에 있으면 그만큼 더 띄운다
+  const n = t.firstChild, r = document.createRange(); let top = -1, k = n ? n.length : 0;
+  while (k > 0){ r.setStart(n, k - 1); r.setEnd(n, k); const b = r.getBoundingClientRect(); if (b.width){ if (top < 0) top = b.top; else if (top - b.top > b.height / 3) break; } k--; }
+  pen.font = f + 'px Y'; const m = n ? pen.measureText(n.data.slice(k).trim()) : 0;
+  t.style.marginBottom = (MO ? 12 : 24) + (m ? Math.max(0, m.actualBoundingBoxDescent - f * .03) : 0) + 'px';
   noteFit();
 }
+const pen = document.createElement('canvas').getContext('2d');
 /* 글이 줄에 딱 맞게 끝나도록 종이 안의 높이를 32px(한 줄) 단위로 */
 function noteFit(){
   const w = $('w'), l = $('l'), y = col.offsetTop + $('x').offsetTop + 38, h = Math.max(96, Math.floor((V - y - 14) / 32) * 32);
@@ -69,8 +75,17 @@ function spin(on){ want = on && !calm ? 1 : 0; if (spinT) return; spinT = setInt
 /* ── 커버 자리의 영상: 옛날 필름처럼 ── */
 let film = false, reveal = 0;
 function screen_(on, now){ clearTimeout(reveal); document.body.classList.toggle('cut', !!now); document.body.classList.toggle('show', on); if (on && !film){ film = true; requestAnimationFrame(reel); } else if (!on) reveal = setTimeout(() => film = false, 1200); }
-/* 유튜브 제목·버튼이 사라질 때까지는 커버로 가려 둔다 */
-function soon(){ clearTimeout(reveal); reveal = setTimeout(() => { const d = player.getDuration(), t = player.getCurrentTime(); if (vst === 1 && !(d && d - t < 4)) screen_(true); }, 4200); }
+/* 유튜브 제목·버튼은 시작하고 4초쯤 떠 있다. 그동안 그 영상의 한 장면을 덮어 두었다가 진짜 영상으로 이어 준다 */
+const still = $('still'); let bare = 0;
+const frame = (id, big) => `https://i.ytimg.com/vi/${id}/${big ? 'maxres1' : 'hq1'}.jpg`;
+const small = () => { if (still.src.includes('maxres1')) still.src = frame(vid[shown], false); };
+still.onerror = small; still.onload = () => { if (still.naturalWidth <= 120) small(); };        // 큰 장면이 없는 영상은 작은 것으로
+function cover_(){ clearTimeout(bare); still.classList.remove('off'); }
+function setStill(i){ cover_(); still.removeAttribute('src'); still.classList.toggle('tall', TRACKS[i].film === '4:3'); still.src = frame(vid[i], true); }
+const peek = i => { i = (i + TRACKS.length) % TRACKS.length; if (vid[i]) new Image().src = frame(vid[i], true); };       // 앞뒤 곡 장면은 미리
+function soon(){ clearTimeout(reveal); clearTimeout(bare); const ok = () => { const d = player.getDuration(), t = player.getCurrentTime(); return vst === 1 && !(d && d - t < 4); };
+  const open = n => { if (!ok()) return; if (still.complete && still.naturalWidth > 120 || n > 24) screen_(true); else reveal = setTimeout(() => open(n + 1), 100); };
+  open(0); bare = setTimeout(() => { if (vst === 1) still.classList.add('off'); }, 4400); peek(cur + 1); peek(cur - 1); }
 function frameVideo(i){ const [z, x, b] = TRACKS[i].view || [1, .5, 1.2], k = z * 1012 / 506; $('vid').style.transform = `translate(${500 - 900 * k * x}px,0) scale(${k})`; $('vid').style.filter = `grayscale(1) contrast(1.14) brightness(${b}) blur(${(.6 / k).toFixed(2)}px)`; }
 const dust = $('du').getContext('2d'); dust.scale(.5, .5); let fr = 0, lastF = 0, scr = [];
 function reel(n){
@@ -90,7 +105,7 @@ let here = false;
 on_('arrive', () => { here = true; if (AUTOPLAY && !playing && !byHand) begin(); });
 on_('leave', () => { closeList(); });
 on_('left', () => { here = false; });
-on_('stop', () => { if (playing) stopSound(); });
+on_('stop', () => stopSound());
 
 /* ── 곡 표시 ── */
 let cur = 0;
@@ -169,7 +184,7 @@ function boot(){
       events: {
         onReady: () => { player.setVolume(vol * 100 / 7); player.cuePlaylist({listType: 'playlist', list: listId}); waitList(0); },
         onStateChange: e => {
-          vst = e.data; if (vst === 1) soon(); else if (vst === 2 || vst === 0) screen_(false, 1);
+          vst = e.data; if (vst === 1 && off){ player.pauseVideo(); return; } if (vst === 1) soon(); else if (vst === 2 || vst === 0) screen_(false, 1);
           if (useFile) return;      // 직접 올린 음원이 나오는 중이면 유튜브 신호는 무시
           const S = YT.PlayerState;
           if (e.data === S.PLAYING) setPlaying(true);
@@ -221,9 +236,9 @@ let useFile = false, cutT = 0, shown = -1;     // shown: 유튜브 화면에 올
 const P = {
   dur: () => useFile ? (audio.duration || 0) : (player && player.getDuration ? player.getDuration() : 0),
   time: () => useFile ? audio.currentTime : (player && player.getCurrentTime ? player.getCurrentTime() : 0),
-  seek: s => { if (useFile) audio.currentTime = s; if (player && player.seekTo && loaded === shown) player.seekTo(s, true); },
+  seek: s => { if (useFile) audio.currentTime = s; if (player && player.seekTo && loaded === shown){ cover_(); player.seekTo(s, true); bare = setTimeout(() => { if (vst === 1) still.classList.add('off'); }, 4400); } },
   pause: () => { screen_(false, 1); clearTimeout(cutT); cutT = setTimeout(() => player && player.pauseVideo && player.pauseVideo(), 190); if (useFile) audio.pause(); },   // 커버가 덮인 다음에 영상이 멈춘다
-  play: () => { clearTimeout(cutT); if (useFile) audio.play().catch(() => {}); if (player && player.playVideo && loaded === shown) player.playVideo(); },
+  play: () => { clearTimeout(cutT); cover_(); if (useFile) audio.play().catch(() => {}); if (player && player.playVideo && loaded === shown) player.playVideo(); },
   vol: v => { audio.volume = v / 100; if (player && player.setVolume) player.setVolume(v); },
   ok: () => useFile || !!(player && player.getDuration)
 };
@@ -241,7 +256,7 @@ let calmT = 0, startT = 0; const starting = () => performance.now() < startT;
 /* 노래를 틀기 시작: 바늘을 옮기고 LP를 돌린다. 끝내 소리가 안 나면 도로 멈춘다 */
 function warm(){ clearTimeout(calmT); startT = performance.now() + 7000; spin(true); calmT = setTimeout(() => { startT = 0; if (!playing){ arm('up'); spin(false); } }, 7000); }
 function play(i){
-  warm(); clearTimeout(cutT);
+  off = false; warm(); clearTimeout(cutT);
   if (TRACKS[i].file && !noFile.has(i)){
     useFile = true; if (loaded !== i){ loaded = i; audio.src = encodeURI(TRACKS[i].file); }
     audio.play().catch(() => { startT = 0; if (!playing){ arm('up'); spin(false); } });
@@ -251,16 +266,17 @@ function play(i){
   if (useFile){ useFile = false; audio.pause(); }
   whenReady(() => { const id = vid[i]; if (!id) return next(); player.unMute(); loaded = i; load_(i); });
 }
-function load_(i){ if (shown !== i){ screen_(false, 1); shown = i; frameVideo(i); player.loadVideoById(vid[i]); } else player.playVideo(); }
-function stopSound(){ startT = 0; P.pause(); if (!useFile) setPlaying(false); }
+function load_(i){ if (shown !== i){ screen_(false, 1); shown = i; setStill(i); frameVideo(i); player.loadVideoById(vid[i]); } else { cover_(); player.playVideo(); } }
+let off = false;                           // 다른 페이지로 나가 있는 동안은 아무것도 틀지 않는다
+function stopSound(){ off = true; queued = null; startT = 0; clearTimeout(poke); clearTimeout(calmT); P.pause(); setPlaying(false); arm('up'); spin(false); }
 function choose(i, dir = 0){ byHand = false; if (i !== cur && !useFile && playing) player.pauseVideo(); if (th < .02) arm('up'); showTrack(i, dir); play(i); if (th > .02) arm('play'); }
 const step = d => choose((cur + d + TRACKS.length) % TRACKS.length, d);
-let errs = 0; const next = () => { if (errs++ < TRACKS.length) step(1); };
-function toggle(){ if (playing){ byHand = true; P.pause(); setPlaying(false); } else { byHand = false; if (loaded !== cur || !P.ok()) play(cur); else { warm(); P.play(); } arm('play'); } }
+let errs = 0; const next = () => { if (!off && errs++ < TRACKS.length) step(1); };
+function toggle(){ if (playing){ byHand = true; P.pause(); setPlaying(false); } else { off = byHand = false; if (loaded !== cur || !P.ok()) play(cur); else { warm(); P.play(); } arm('play'); } }
 /* 브라우저가 소리를 막으면, 화면을 처음 누를 때 시작한다 */
 function begin(){
-  arm('play'); spin(true); warm(); clearTimeout(poke); setTimeout(() => { if (!playing && !byHand) play(cur); }, calm ? 0 : 1300);      // 바늘이 내려앉으면 소리가 난다
-  const first = e => { if (!playing && !byHand && !(e.target.closest && e.target.closest('#disc,#arm,#now,#l,button'))) play(cur); };
+  off = false; arm('play'); spin(true); warm(); clearTimeout(poke); setTimeout(() => { if (!off && !playing && !byHand) play(cur); }, calm ? 0 : 1300);      // 바늘이 내려앉으면 소리가 난다
+  const first = e => { if (!off && !playing && !byHand && !(e.target.closest && e.target.closest('#disc,#arm,#now,#l,button'))) play(cur); };
   poke = setTimeout(() => { if (!playing && !byHand) document.addEventListener('pointerup', first, {once: true}); }, 3800);
 }
 $('bPlay').onclick = toggle; $('bNext').onclick = () => step(1);

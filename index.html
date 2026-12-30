@@ -49,7 +49,7 @@ iframe{position:absolute;border:0;background:none;color-scheme:normal;display:bl
 /* ================= 바꾸는 곳 ================= */
 const MOVE = 1300;           // 페이지 사이를 이동하는 시간 (1000 = 1초)
 const SHUTTER = .7;          // 첫 화면 셔터 소리 크기 (0 = 끔, 1 = 최대)
-const KEEP_PLAYING = true;   // 다른 페이지로 옮겨도 노래를 계속 틀지. 멈추게 하려면 false
+const KEEP_PLAYING = false;  // 다른 페이지로 옮겨도 노래를 계속 틀지. 계속 틀려면 true
 /* ============================================= */
 
 const $ = id => document.getElementById(id), PAGES = ['main', 'maria', 'vittorio', 'music', 'news'];
@@ -102,7 +102,7 @@ async function move(n, s = ''){
   if (n === at){ if (s !== sub){ sub = s; say(n, {sub: s}); } return; }
   if ((at === 'maria' && n === 'music') || (at === 'music' && n === 'maria')){ next = [n, s]; n = 'main'; s = ''; }   // 같은 자리라서 첫 페이지를 거쳐 간다
   busy = true; const from = at; await load(n); at = n; sub = s; say(n, {sub: s});
-  const D = still ? 1 : MOVE; say(from, {leave: n}); side(n);
+  const D = still ? 1 : MOVE; say(from, {leave: n}); if (!KEEP_PLAYING) say(from, {stop: 1}); side(n);
   const end = a => new Promise(r => { a.onfinish = r; a.oncancel = r; });
   if (from === 'news' || n === 'news'){
     const N = $('news'), open = n === 'news', K = ['translateY(101%)', 'translateY(0)'];
@@ -115,7 +115,7 @@ async function move(n, s = ''){
     const a = $('cam').animate({transform: [T(POS[from]), T(POS[n])]}, {duration: D, easing: EASE, fill: 'both'}); await end(a);
     $('cam').style.transform = T(POS[n]); a.cancel();
   }
-  busy = false; say(from, {left: 1}); say(n, {arrive: 1}); if (!KEEP_PLAYING) say(from, {stop: 1});
+  busy = false; say(from, {left: 1}); say(n, {arrive: 1});
   try { $(n).contentWindow.focus(); } catch (e) {}
   if (next){ const q = next; next = null; move(...q); }
 }
