@@ -11,10 +11,10 @@ $('sheet').src = MO ? 'img/note-mo.webp' : 'img/note-pc.webp';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ── 화면 맞춤 ── */
-let V = 1000, boxW = 0;
+let V = 1000, boxW = 0, Z = 1, rise = 0;      // rise: 폰에서 종이가 올라오는 거리
 function fit(){
-  const s = (boxW || innerWidth) / (MO ? 390 : 1600); V = innerHeight / s;
-  G.style.transform = `scale(${s})`;
+  const s = (boxW || innerWidth) / (MO ? 390 : 1600); V = innerHeight / s; Z = s;
+  G.style.transform = `translateY(${-Math.min(MO ? scrollY : 0, rise * s)}px) scale(${s})`;
   if (!MO) $('set').style.transform = `translateY(${(V - 792) / 2}px) scale(${Math.min(1, (V - 44) / 748)})`;
   col.style.top = (MO ? 338 : V > 1000 ? 88 + (V - 1000) * .25 : Math.max(36, V * .088)) + 'px';
   titleFit();
@@ -32,11 +32,16 @@ function titleFit(){
 const pen = document.createElement('canvas').getContext('2d');
 /* 글이 줄에 딱 맞게 끝나도록 종이 안의 높이를 32px(한 줄) 단위로 */
 function noteFit(){
-  const w = $('w'), l = $('l'), y = col.offsetTop + $('x').offsetTop + 38, h = Math.max(96, Math.floor((V - y - 14) / 32) * 32);
-  w.style.maxHeight = l.style.height = h + 'px'; w.classList.toggle('more', w.scrollHeight > h + 44); fade();
+  const w = $('w'), l = $('l'), y0 = col.offsetTop + $('x').offsetTop + 38; rise = MO ? Math.max(0, y0 - 34 - V / 2) : 0; const y = y0 - rise, h = Math.max(96, Math.floor((V - y - 14) / 32) * 32);
+  w.style.maxHeight = l.style.height = h + 'px'; w.classList.toggle('more', w.scrollHeight > h + 44); fade(); long();
   list.forEach(r => { const q = r.lastChild, m = q.previousSibling, room = l.clientWidth - m.offsetLeft - 4; m.style.fontSize = ''; if (m.offsetWidth > room) m.style.fontSize = Math.floor(parseFloat(getComputedStyle(m).fontSize) * room / m.offsetWidth * 10) / 10 + 'px';   // 긴 곡명은 조금 작게
     q.classList.toggle('no', q.offsetLeft + q.offsetWidth > l.clientWidth); });   // 잘리는 가수 이름은 숨김
 }
+/* 폰: 스크롤 하나로 종이를 올리고, 다 올라오면 그 안의 글을 넘긴다 */
+const text_ = () => col.classList.contains('list') ? $('l') : $('w');
+function long(){ if (!MO) return; const e = text_(); document.body.style.setProperty('--long', Math.ceil((V + rise + Math.max(0, e.scrollHeight - e.clientHeight)) * Z) + 'px'); roll(); }
+function roll(){ const y = Math.max(0, scrollY) / Z; G.style.transform = `translateY(${-Math.min(y, rise) * Z}px) scale(${Z})`; text_().scrollTop = Math.max(0, y - rise); }
+if (MO) addEventListener('scroll', roll, {passive: true});
 const fade = () => { const l = $('l'), e = l.scrollHeight - l.clientHeight - l.scrollTop; l.style.setProperty('--a', Math.min(30, l.scrollTop) + 'px'); l.style.setProperty('--b', Math.min(34, Math.max(0, e)) + 'px'); };
 $('l').addEventListener('scroll', fade, {passive: true});
 on_('box', b => { boxW = b.W; fit(); });
@@ -125,8 +130,8 @@ function words(t){
       e.append(d); }); w.append(e); }
 }
 function showTrack(i, dir = 0){
-  const y0 = $('x').offsetTop; cur = i; const t = TRACKS[i]; $('t').textContent = t.t; $('t').setAttribute('aria-label', t.t + ' — 첫 페이지로'); $('a').innerHTML = `<b>${pad(i + 1)}</b>${esc(t.a)}`; words(t); $('w').scrollTop = 0;
-  list.forEach((r, k) => r.classList.toggle('on', k === i)); titleFit();
+  const y0 = $('x').offsetTop, up_ = MO && scrollY >= (rise - 2) * Z; cur = i; const t = TRACKS[i]; $('t').textContent = t.t; $('t').setAttribute('aria-label', t.t + ' — 첫 페이지로'); $('a').innerHTML = `<b>${pad(i + 1)}</b>${esc(t.a)}`; words(t); $('w').scrollTop = 0;
+  list.forEach((r, k) => r.classList.toggle('on', k === i)); titleFit(); if (up_ && scrollY > 0) scrollTo(0, rise * Z);
   if (!dir || calm) return; const d = y0 - $('x').offsetTop, o = {duration: 420, easing: 'cubic-bezier(.3,0,.2,1)'};
   $('now').animate({opacity: [0, 1]}, {duration: 320}); $('w').animate({opacity: [0, 1]}, {duration: 420}); if (d) for (const e of [$('x'), document.querySelector('.bar')]) e.animate({transform: [`translateY(${d}px)`, 'none']}, o);   // 제목 길이가 달라지면 종이가 미끄러져 자리를 잡는다
 }
@@ -136,15 +141,17 @@ document.fonts.ready.then(titleFit);
 /* 제목은 첫 페이지로, 가수 이름은 올리면(폰은 누르면) 곡 목록을 연다. */
 const songs = $('a');
 function setList(open){
+  const was = col.classList.contains('list');
   col.classList.toggle('list', open);
   songs.setAttribute('aria-expanded', String(open));
   $('l').toggleAttribute('inert', !open);
   $('w').toggleAttribute('inert', open);
   if (open){
     const r = list[cur];
-    $('l').scrollTop = Math.round((r.offsetTop - $('l').clientHeight / 2) / 32) * 32;
+    const mid = Math.round((r.offsetTop - $('l').clientHeight / 2) / 32) * 32;
+    if (MO){ long(); scrollTo({top: (rise + Math.max(0, mid)) * Z, behavior: calm ? 'auto' : 'smooth'}); } else $('l').scrollTop = mid;
     fade();
-  }
+  } else if (MO && was){ const top = Math.min(scrollY, rise * Z); long(); scrollTo(0, top); }
 }
 function closeList(){
   if ($('l').contains(document.activeElement)) songs.focus({preventScroll:true});
@@ -154,21 +161,13 @@ songs.addEventListener('mouseenter', () => { if (!MO && !col.classList.contains(
 col.addEventListener('mouseleave', () => { if (!MO) closeList(); });
 $('t').addEventListener('mouseenter', () => { if (!MO) closeList(); });
 let byTouch = false; songs.addEventListener('pointerdown', e => { byTouch = e.pointerType === 'touch'; });
-songs.addEventListener('click', () => { if (moved) return; setList(MO || byTouch ? !col.classList.contains('list') : true); });
+songs.addEventListener('click', () => { setList(MO || byTouch ? !col.classList.contains('list') : true); });
 songs.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setList(!col.classList.contains('list')); } });
 window.escBusy = () => col.classList.contains('list');
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && col.classList.contains('list')){ closeList(); songs.focus({preventScroll:true}); }
 });
-let sx = 0, sy = 0, moved = false;
-$('now').addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; moved = false; });
-$('now').addEventListener('pointerup', e => {
-  const d = e.clientX - sx;
-  if (e.pointerType !== 'mouse' && Math.abs(d) > 40 && Math.abs(d) > Math.abs(e.clientY - sy) * 1.4){
-    moved = true; closeList(); step(d < 0 ? 1 : -1);
-  }
-});
-$('t').addEventListener('click', e => { if (!moved || !e.detail) go('index.html'); });
+$('t').addEventListener('click', e => { go('index.html'); });
 $('t').addEventListener('keydown', e => {
   if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go('index.html'); }
 });

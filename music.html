@@ -62,11 +62,14 @@ body{color:#1e1a18;user-select:none;-webkit-user-select:none;-webkit-tap-highlig
 #l u{text-decoration:none;font:14px/32px CP;width:38px;flex:none;color:#1d1917}#l em{font:400 29px/32px HE;-webkit-text-stroke:.3px;word-spacing:3px}#l q{quotes:none;font:13px/32px CP;margin-left:18px;color:#4a423c}#l q.no{visibility:hidden}
 #l u,#l q{filter:url(#fTy)}#l em{filter:url(#fPn)}
 #l .on,#l .on q,#l .on u{color:#8a1c28}@media(hover:hover){#l a:hover,#l a:hover q,#l a:hover u{color:#8a1c28}}
-/* 폰 */
+/* 폰: 위로 밀면 종이가 화면 절반까지 올라오고, 그다음부터는 종이 속 글이 올라간다 */
+html.mo{height:auto;overflow:hidden auto;scrollbar-width:none;overscroll-behavior:none}html.mo::-webkit-scrollbar{display:none}.mo body{height:var(--long,100%);overflow:visible}
+.mo #stage{position:sticky;top:0;height:100vh;overflow:hidden}.mo #g{will-change:transform}.mo #w,.mo #l{overflow:hidden;overscroll-behavior:auto}
+.mo #g:before{content:"";position:absolute;z-index:-1;left:0;top:0;width:128%;height:1990px;background:url(img/paper-mo.webp) 0 0/100% auto;-webkit-mask:linear-gradient(to right,#000 78.125%,transparent);mask:linear-gradient(to right,#000 78.125%,transparent)}
 .mo #g{width:390px}.mo #set{width:390px;transform-origin:195px 165px}.mo #dots{left:-120px;top:-60px;width:630px;height:904px;background-image:url(img/tt-dots-mo.webp)}
 .mo #art{transform:translate(7.307px,6.199px) scale(0.164282)}
 .mo #c{left:24px;width:342px}
-.mo #now{align-self:stretch;touch-action:pan-y}.mo #t{margin-bottom:12px;filter:url(#fHm)}.mo #a{font-size:16px;margin:0 0 -10px}
+.mo #now{align-self:stretch}.mo #t{margin-bottom:12px;filter:url(#fHm)}.mo #a{font-size:16px;margin:0 0 -10px}
 .mo .bar{gap:18px;margin-top:18px}.mo .vol{display:none}.mo .tm{font-size:14px}.mo #x{margin-top:18px}
 .mo #note{left:-22px;top:4px;width:455px;transform-origin:0 0}.mo #note>img{width:574.7px}
 .mo #w,.mo #l{left:58px}.mo #w{width:300px}.mo #w .en.ty{font-size:17px}.mo #l{width:310px}
@@ -97,7 +100,7 @@ body{color:#1e1a18;user-select:none;-webkit-user-select:none;-webkit-tap-highlig
 <filter id="fTy" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".11 .16" numOctaves="3" seed="8" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.9 .16" result="k"/><feComposite in="d" in2="k" operator="in"/></filter>
 <filter id="fPn" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".8" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".035 .07" numOctaves="3" seed="21" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.8 .12" result="k"/><feComposite in="d" in2="k" operator="in"/></filter>
 </svg>
-<div id="g">
+<div id="stage"><div id="g">
   <div id="set"><div id="dots"></div>
     <div id="art">
       <div id="back"></div>
@@ -133,7 +136,7 @@ body{color:#1e1a18;user-select:none;-webkit-user-select:none;-webkit-tap-highlig
     </div>
     <div id="x"><div id="note"><img id="sheet" alt="" draggable="false"><div id="w"></div><nav id="l" inert aria-label="곡 목록"></nav></div></div>
   </section>
-</div>
+</div></div>
 <script src="music-tracks.js"></script>
 <script src="music.js"></script>
 </body>
