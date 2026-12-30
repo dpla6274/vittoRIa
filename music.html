@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MUSIC — MARIA PARK × VITTORIO</title>
+<script src="nav.js"></script>
+<style>
+@font-face{font-family:Y;src:url(fonts/title.ttf);font-display:block}
+@font-face{font-family:CP;src:url(fonts/typewriter.ttf);font-display:block}
+@font-face{font-family:NM;src:url(fonts/nanum-myeongjo-bold.woff2);font-display:swap}
+/* 비토리오의 손글씨: 영어 Allison, 한글 KCC손기정체 (한국저작권위원회). fonts/출처.txt */
+@font-face{font-family:HE;src:url(fonts/allison.woff2);font-display:swap}
+@font-face{font-family:HK;src:url(fonts/kcc-sonkeechung.woff2);font-display:swap}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:none;-webkit-text-size-adjust:100%}
+body{color:#1e1a18;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#g{position:absolute;z-index:1;left:0;top:0;width:1600px;transform-origin:0 0}
+/* 전축과 앨범 커버 (벽의 붉은 점까지 한 묶음) */
+#set{position:absolute;left:0;top:0;width:900px;height:792px;transform-origin:450px 396px}
+#dots{position:absolute;left:-360px;top:-400px;width:2160px;height:1300px;background:url(img/tt-dots-pc.webp) 0 0/100% 100%}
+#art{position:absolute;left:0;top:0;width:2400px;height:2400px;transform-origin:0 0;transform:translate(-2.469px,-27.840px) scale(0.397785)}
+#art>img,#back,#scr,#disc{position:absolute}
+#scr,#back,#disc{left:0;top:0;width:1000px;height:1000px;transform-origin:0 0}
+#back,#scr{transform:matrix3d(1.2305881,-0.23976017,0,8.1932141e-05,0.32554649,1.2367562,0,0.00013978031,0,0,1,0,59.530937,414.04697,0,1)}#back{background:#08080a}#scr{overflow:hidden}
+#disc{transform:matrix3d(0.44493157,0.068243917,0,-2.3320722e-05,-0.23953895,0.23799451,0,-8.1329233e-05,0,0,1,0,1323.9678,1144.5514,0,1);border-radius:50%}#disc img{width:1000px;height:1000px;display:block}
+#arm{transform-origin:0 0;will-change:transform}
+/* 옛날 필름 */
+#film{position:absolute;inset:8px;background:#0d0b09;isolation:isolate;overflow:hidden}
+#film>*,#scr>img{position:absolute;inset:0;width:100%;height:100%}
+#sway{inset:-6px!important;width:auto!important;height:auto!important}
+#vid{position:absolute;left:0;top:0;width:900px;height:506px;transform-origin:0 0;pointer-events:none}#vid iframe{width:100%;height:100%;border:0;display:block}
+#cvr{transition:opacity 1.1s}.show #cvr{opacity:0}.cut #cvr{transition-duration:.18s}
+#c{position:absolute;left:960px;width:560px;display:flex;flex-direction:column}
+#now{align-self:flex-start;max-width:100%}
+#heading{position:relative}
+#songs{appearance:none;position:absolute;left:100%;bottom:0;width:54px;height:52px;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}
+#songs[aria-expanded=true]{color:#8a1c28}
+#songs svg{display:block;filter:url(#fS)}
+#t{cursor:pointer;font:400 172px/.93 Y;filter:url(#fH);margin:0 0 24px;text-wrap:balance;transition:color .2s}
+#a{font:20px/1.2 CP;-webkit-text-stroke:.45px;filter:url(#fS)}#a b{font-weight:400;color:#8a1c28;margin-right:16px}
+@media(hover:hover){#t:hover,#songs:hover{color:#8a1c28}}
+.bar{display:flex;align-items:center;gap:20px;height:30px;margin-top:28px;flex:none}
+.bar button{all:unset;cursor:pointer;padding:6px;margin:-6px;outline-offset:2px}.bar svg{fill:#1e1a18;display:block}
+.bar button:focus-visible,.tr:focus-visible,#t:focus-visible,#songs:focus-visible,.vol:focus-visible{outline:2px solid #8a1c28}
+.i-pause,.on-air .i-play{display:none!important}.on-air .i-pause{display:block!important}
+.tr{flex:1;height:30px;position:relative;cursor:pointer;touch-action:none;outline:0}.tr:before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:#1e1a18}.tr i{position:absolute;left:0;top:12px;height:6px;width:0;background:#8a1c28}.tr b{position:absolute;left:0;top:6px;width:4px;height:18px;margin-left:-2px;background:#8a1c28}
+.tm{font:17px/1 CP;-webkit-text-stroke:.35px;white-space:nowrap}
+.vol{display:flex;align-items:flex-end;height:22px;cursor:pointer;outline:0}.vol s{width:6px;height:100%;display:flex;align-items:flex-end;text-decoration:none}.vol s:before{content:"";width:3px;height:var(--h);background:#1e1a18}.vol s:not(.on):before{background:#a89f90}
+#x{margin-top:34px;position:relative}
+/* 종이 */
+#note{position:absolute;left:-58px;top:6px;width:850px;height:1200px;transform:rotate(-1.6deg);transform-origin:60px 0}
+#note>img{position:absolute;left:-60px;top:-60px;width:970px;height:1320px;max-width:none}
+#w,#l{position:absolute;left:66px;top:32px;overflow:auto;scrollbar-width:none;mix-blend-mode:multiply;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;transition:opacity .28s}#w::-webkit-scrollbar,#l::-webkit-scrollbar{display:none}
+#w{width:556px;user-select:text;-webkit-user-select:text;padding-bottom:40px}
+#w.more{-webkit-mask:linear-gradient(#000 calc(100% - 44px),transparent);mask:linear-gradient(#000 calc(100% - 44px),transparent)}
+#w>*{position:relative;word-break:keep-all}#w>.gap:not(:first-child){margin-top:32px}
+#w span{display:inline-block;white-space:nowrap}#w i{display:inline-block;font-style:normal;text-align:center}
+#w .ty{color:#1d1917;filter:url(#fTy);top:7px;font:16.5px/32px NM}#w .ko.ty{font-size:15.5px}#w .n.ty{color:#5c1a20}#w .en.ty{font:19px/32px CP}#w .sub.ty{font:17px/32px CP}
+#w .hw{color:#1a2342;filter:url(#fPn)}#w .v{font:400 30px/32px HE;top:2px;-webkit-text-stroke:.3px;letter-spacing:.2px;word-spacing:3px}#w .ko.hw{font:20.5px/32px HK;top:6px}
+#l{width:596px;opacity:0;pointer-events:none;--a:0px;--b:0px;-webkit-mask:linear-gradient(transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent);mask:linear-gradient(transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent)}
+.list #l{opacity:1;pointer-events:auto}.list #w{opacity:0;pointer-events:none}
+#l a{display:flex;align-items:baseline;height:32px;white-space:nowrap;cursor:pointer;color:#1a2342;position:relative;top:1px;transition:color .15s;outline-offset:-2px}
+#l u{text-decoration:none;font:14px/32px CP;width:38px;flex:none;color:#1d1917}#l em{font:400 29px/32px HE;-webkit-text-stroke:.3px;word-spacing:3px}#l q{quotes:none;font:13px/32px CP;margin-left:18px;color:#4a423c}#l q.no{visibility:hidden}
+#l u,#l q{filter:url(#fTy)}#l em{filter:url(#fPn)}
+#l .on,#l .on q,#l .on u{color:#8a1c28}@media(hover:hover){#l a:hover,#l a:hover q,#l a:hover u{color:#8a1c28}}
+/* 폰 */
+.mo #g{width:390px}.mo #set{width:390px;transform-origin:195px 165px}.mo #dots{left:-120px;top:-60px;width:630px;height:904px;background-image:url(img/tt-dots-mo.webp)}
+.mo #art{transform:translate(7.307px,6.199px) scale(0.164282)}
+.mo #c{left:24px;width:342px}
+.mo #now{align-self:stretch;touch-action:pan-y}.mo #heading{margin-right:43px}.mo #songs{width:48px;height:48px}.mo #songs svg{width:20px}.mo #t{margin-bottom:12px;filter:url(#fHm)}.mo #a{font-size:16px;margin-top:10px}
+.mo .bar{gap:18px;margin-top:18px}.mo .vol{display:none}.mo .tm{font-size:14px}.mo #x{margin-top:18px}
+.mo #note{left:-22px;top:4px;width:455px;transform-origin:0 0}.mo #note>img{width:574.7px}
+.mo #w,.mo #l{left:58px}.mo #w{width:300px}.mo #w .en.ty{font-size:17px}.mo #l{width:310px}
+.mo #l u{width:28px;font-size:12px}.mo #l em{font-size:26px}.mo #l q{font-size:11px;margin-left:10px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="fH" x="-3%" y="-8%" width="106%" height="118%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="3" seed="3" result="n1"/><feGaussianBlur in="SourceAlpha" stdDeviation="0.55" result="b"/><feComposite in="b" in2="n1" operator="arithmetic" k2="1" k3="0.16" result="s"/><feColorMatrix in="s" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4.5 -1.75" result="e"/>
+<feMorphology in="SourceGraphic" operator="dilate" radius="0.8" result="d"/><feComposite in="d" in2="e" operator="in" result="ink"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.38" numOctaves="2" seed="9" result="f"/><feTurbulence type="fractalNoise" baseFrequency=".012 .02" numOctaves="3" seed="5" result="w"/><feComposite in="f" in2="w" operator="arithmetic" k2=".7" k3=".3" result="v"/><feColorMatrix in="v" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -26 18.46" result="k"/>
+<feTurbulence type="fractalNoise" baseFrequency=".42 .011" numOctaves="2" seed="14" result="h"/><feComposite in="h" in2="w" operator="arithmetic" k2=".6" k3=".4" result="hv"/><feColorMatrix in="hv" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -26 19.11" result="k2"/>
+<feComposite in="ink" in2="k" operator="in" result="p1"/><feComposite in="p1" in2="k2" operator="in" result="p"/>
+<feColorMatrix in="v" type="matrix" values="0 0 0 0 .91 0 0 0 0 .87 0 0 0 0 .79 0 0 0 0.44 -0.198" result="m"/><feComposite in="m" in2="p" operator="in" result="mm"/><feMerge><feMergeNode in="p"/><feMergeNode in="mm"/></feMerge></filter><filter id="fHm" x="-3%" y="-8%" width="106%" height="118%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="3" seed="3" result="n1"/><feGaussianBlur in="SourceAlpha" stdDeviation="0.28" result="b"/><feComposite in="b" in2="n1" operator="arithmetic" k2="1" k3="0.16" result="s"/><feColorMatrix in="s" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.6 -1.3" result="e"/>
+<feMorphology in="SourceGraphic" operator="dilate" radius="0.5" result="d"/><feComposite in="d" in2="e" operator="in" result="ink"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="9" result="f"/><feTurbulence type="fractalNoise" baseFrequency=".012 .02" numOctaves="3" seed="5" result="w"/><feComposite in="f" in2="w" operator="arithmetic" k2=".7" k3=".3" result="v"/><feColorMatrix in="v" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -26 18.98" result="k"/>
+<feTurbulence type="fractalNoise" baseFrequency=".42 .011" numOctaves="2" seed="14" result="h"/><feComposite in="h" in2="w" operator="arithmetic" k2=".6" k3=".4" result="hv"/><feColorMatrix in="hv" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -26 19.63" result="k2"/>
+<feComposite in="ink" in2="k" operator="in" result="p1"/><feComposite in="p1" in2="k2" operator="in" result="p"/>
+<feColorMatrix in="v" type="matrix" values="0 0 0 0 .91 0 0 0 0 .87 0 0 0 0 .79 0 0 0 0.4 -0.18000000000000002" result="m"/><feComposite in="m" in2="p" operator="in" result="mm"/><feMerge><feMergeNode in="p"/><feMergeNode in="mm"/></feMerge></filter><filter id="fS" x="-3%" y="-8%" width="106%" height="118%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="3" seed="3" result="n1"/><feGaussianBlur in="SourceAlpha" stdDeviation="0.34" result="b"/><feComposite in="b" in2="n1" operator="arithmetic" k2="1" k3="0.5" result="s"/><feColorMatrix in="s" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.4 -1.71" result="e"/>
+<feMorphology in="SourceGraphic" operator="dilate" radius="0.5" result="d"/><feComposite in="d" in2="e" operator="in" result="ink"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="9" result="f"/><feTurbulence type="fractalNoise" baseFrequency=".012 .02" numOctaves="3" seed="5" result="w"/><feComposite in="f" in2="w" operator="arithmetic" k2=".7" k3=".3" result="v"/><feColorMatrix in="v" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -26 19.11" result="k"/>
+<feTurbulence type="fractalNoise" baseFrequency=".42 .011" numOctaves="2" seed="14" result="h"/><feComposite in="h" in2="w" operator="arithmetic" k2=".6" k3=".4" result="hv"/><feColorMatrix in="hv" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -26 23.400000000000002" result="k2"/>
+<feComposite in="ink" in2="k" operator="in" result="p1"/><feComposite in="p1" in2="k2" operator="in" result="p"/>
+<feColorMatrix in="v" type="matrix" values="0 0 0 0 .91 0 0 0 0 .87 0 0 0 0 .79 0 0 0 0.4 -0.18000000000000002" result="m"/><feComposite in="m" in2="p" operator="in" result="mm"/><feMerge><feMergeNode in="p"/><feMergeNode in="mm"/></feMerge></filter>
+<filter id="fTy" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".11 .16" numOctaves="3" seed="8" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.9 .16" result="k"/><feComposite in="d" in2="k" operator="in"/></filter>
+<filter id="fPn" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".8" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".035 .07" numOctaves="3" seed="21" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.8 .12" result="k"/><feComposite in="d" in2="k" operator="in"/></filter>
+</svg>
+<div id="g">
+  <div id="set"><div id="dots"></div>
+    <div id="art">
+      <div id="back"></div>
+      <div id="scr">
+        <div id="film"><div id="sway"><div id="vid"><div id="yt"></div></div></div>
+          <div style="background:#efdfbd;mix-blend-mode:multiply"></div><div style="background:#1c1510;mix-blend-mode:screen"></div>
+          <div id="gr" style="background:url(img/tt-grain.webp) 0 0/760px;mix-blend-mode:overlay;opacity:.62"></div>
+          <canvas id="du" width="500" height="500"></canvas>
+          <div style="background:radial-gradient(ellipse 72% 72% at 50% 48%,transparent 52%,rgba(8,5,3,.62) 100%)"></div>
+          <div id="fl" style="background:#0a0705"></div></div>
+        <img src="img/tt-edge.webp" alt="" draggable="false"><img id="cvr" src="img/cover.webp" alt="앨범 커버" draggable="false">
+      </div>
+      <img src="img/tt-table.webp" alt="" draggable="false" style="left:1038px;top:1022px;width:1190px;height:951px">
+      <div id="disc"><img id="sp" src="img/tt-spin.webp" alt="" draggable="false"></div>
+      <img src="img/tt-spindle.webp" alt="" draggable="false" style="left:1494px;top:1346px;width:24px;height:33px">
+      <img id="arm" src="img/tt-arm.webp" alt="" draggable="false" style="left:1606px;top:1214px;width:487px;height:286px">
+    </div>
+  </div>
+  <section id="c">
+    <div id="now">
+      <div id="heading">
+        <h1 id="t" role="link" tabindex="0" aria-label="첫 페이지로"></h1>
+        <button id="songs" type="button" aria-label="곡 목록" aria-controls="l" aria-expanded="false">
+          <svg width="24" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
+            <path d="M1 2h3v3H1zm0 6.5h3v3H1zM1 15h3v3H1zM7 2.5h16v2H7zM7 9h16v2H7zm0 6.5h16v2H7z"/>
+          </svg>
+        </button>
+      </div>
+      <div id="a"></div>
+    </div>
+    <div class="bar">
+      <button id="bPrev" aria-label="이전 곡"><svg width="17" height="17" viewBox="0 0 14 14"><path d="M13 1v12L4.5 7z"/><rect x="1.5" y="1" width="2" height="12"/></svg></button>
+      <button id="bPlay" aria-label="재생 / 정지"><svg class="i-pause" width="19" height="19" viewBox="0 0 16 16"><rect x="3" y="1.5" width="3.6" height="13"/><rect x="9.4" y="1.5" width="3.6" height="13"/></svg><svg class="i-play" width="19" height="19" viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg></button>
+      <button id="bNext" aria-label="다음 곡"><svg width="17" height="17" viewBox="0 0 14 14"><path d="M1 1v12l8.5-6z"/><rect x="10.5" y="1" width="2" height="12"/></svg></button>
+      <div class="tr" id="track" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i><b id="tick"></b></div>
+      <span class="tm" id="tm">0:00 / 0:00</span>
+      <div class="vol" id="vol" role="slider" tabindex="0" aria-label="음량" aria-valuemin="0" aria-valuemax="7"></div>
+    </div>
+    <div id="x"><div id="note"><img id="sheet" alt="" draggable="false"><div id="w"></div><nav id="l" inert aria-label="곡 목록"></nav></div></div>
+  </section>
+</div>
+<script src="music-tracks.js"></script>
+<script src="music.js"></script>
+</body>
+</html>

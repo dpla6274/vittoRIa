@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9e0cd">
+<title>MARIA PARK × VITTORIO</title>
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#e9e0cd;overscroll-behavior:none}
+#v{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden}
+#cam{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+#paper{position:absolute;overflow:hidden;pointer-events:none;isolation:isolate;background:#f0e9dd url(img/paper.webp) var(--start) 200px / var(--stock) var(--high)}
+#grain{display:flex;position:absolute;top:200px;height:var(--high);opacity:.45;mix-blend-mode:multiply}
+#grain i{flex:none;width:calc(var(--high) * 3);height:100%;background:url(img/music-paper.webp) 0 0/100% 100%}
+#grain i:nth-child(even){transform:scaleX(-1)}
+.friday #sd{height:clamp(158px,24vh,305px);transform:translate(-50%,-50%) rotate(-7deg)}
+.friday #sd img{height:100%;width:auto}
+.friday #sd svg{width:100%;height:100%}
+iframe{position:absolute;border:0;background:none;color-scheme:normal;display:block}
+#news{left:0;top:0;width:100%;height:100%;transform:translateY(101%);will-change:transform;visibility:hidden;background:#e9e0cd}
+/* 맨 처음 화면: 까만 바탕의 작은 그림. 누르면 플래시가 터진다 */
+#intro{position:fixed;inset:0;z-index:9;background:#0b0a09;display:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.intro #intro{display:block}
+#pop{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse 85% 95% at 50% 46%,rgb(246,239,222) 0%,rgb(236,226,203) 38%,rgb(196,180,150) 100%)}
+#sd{position:absolute;left:50%;top:50%;height:clamp(170px,31vh,360px);transform:translate(-50%,-50%);transition:opacity .4s}
+#sd img{height:100%;width:auto;display:block;pointer-events:none}
+#sd svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#sd polygon{fill:transparent;pointer-events:all;cursor:pointer;outline:0}#sd polygon:focus-visible{stroke:#e9e0cd;stroke-width:4}
+@media(max-aspect-ratio:1/1){#sd{height:clamp(150px,22.5vh,230px)}}
+</style>
+</head>
+<body>
+<script>
+/* 첫 페이지 주소로 들어왔을 때만 (마리아 페이지 같은 주소로 바로 오면 건너뛴다) */
+{ let skip = 0; try { skip = sessionStorage.skipIntro; sessionStorage.removeItem('skipIntro'); } catch (e) {} if (location.hash.length < 2 && !skip) document.documentElement.classList.add('intro'); }
+</script>
+<div id="intro"><div id="sd"><img src="img/intro.webp" width="894" height="954" alt="" draggable="false"><svg viewBox="0 0 894 954"><polygon id="hit" role="button" tabindex="0" aria-label="들어가기" points="810,53 694,-4 663,-13 627,-12 507,16 452,18 413,33 401,54 381,72 370,105 371,125 361,138 269,118 202,118 141,133 77,160 40,197 11,257 3,296 1,563 -13,748 -9,795 4,819 31,834 44,858 62,874 124,879 145,872 188,873 211,882 258,939 299,949 317,941 333,923 370,921 386,908 393,878 420,847 422,800 438,787 449,767 463,766 474,780 478,829 461,874 466,900 495,915 551,908 571,938 598,960 625,966 645,958 656,947 664,921 665,802 712,772 729,729 724,571 704,493 714,482 757,470 787,443 798,421 801,377 831,349 851,340 863,319 881,306 906,246 902,208 872,140 828,71"/></svg></div><div id="pop"></div></div>
+<div id="v">
+  <div id="cam"><div id="paper"><div id="grain"></div></div>
+    <iframe id="main" title="첫 페이지"></iframe>
+    <iframe id="maria" title="MARIA PARK"></iframe>
+    <iframe id="vittorio" title="VITTORIO"></iframe>
+    <iframe id="music" title="음악"></iframe>
+  </div>
+  <iframe id="news" title="신문"></iframe>
+</div>
+<script>
+/* ================= 바꾸는 곳 ================= */
+const MOVE = 1300;           // 페이지 사이를 이동하는 시간 (1000 = 1초)
+const SHUTTER = .7;          // 첫 화면 셔터 소리 크기 (0 = 끔, 1 = 최대)
+const KEEP_PLAYING = true;   // 다른 페이지로 옮겨도 노래를 계속 틀지. 멈추게 하려면 false
+/* ============================================= */
+
+const $ = id => document.getElementById(id), PAGES = ['main', 'maria', 'vittorio', 'music', 'news'];
+const mobile = () => innerWidth / innerHeight <= 1, M = mobile();
+const EASE = 'cubic-bezier(.7,0,.2,1)', still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const parse = () => { const [p, s] = location.hash.slice(1).split('-'); return [PAGES.includes(p) ? p : 'main', s || '']; };
+let [at, sub] = parse(), busy = false, POS = {}, next = null;
+for (const id of PAGES) $(id).allow = 'autoplay *; encrypted-media *; clipboard-write *';
+
+/* 큰 종이 위에 페이지 놓기: 왼쪽 마리아와 음악(같은 자리, 둘 중 하나만 보인다) · 가운데 첫 페이지 · 오른쪽 비토리오. 신문은 아래에서 덮는다 */
+function place(){
+  const W = innerWidth, H = $('v').clientHeight, pw = M ? W : Math.max(W, H * 1.6);
+  const ext = pw * (M ? .28 : .14);                                  // 사진이 화면 밖으로 이어지는 만큼
+  const b = M ? Math.min(W * .14, Math.max(0, (H * .995 - W) / 2)) : 0;   // 첫 페이지 그림이 이어지는 만큼
+  const gap = M ? ext + W * .14 : ext;
+  const put = (id, x, y, w, h) => { const s = $(id).style; s.left = x + 'px'; s.top = y + 'px'; s.width = w + 'px'; s.height = h + 'px'; };
+  put('main', -b, 0, W + 2 * b, H);
+  put('maria', -gap - pw, 0, pw + ext, H);
+  put('vittorio', W + gap - ext, 0, pw + ext, H);
+  put('music', -gap - W, 0, W + ext, H);
+  put('paper', -gap - pw - W, -200, 3 * W + 2 * (gap + pw), H + 400);
+  // 공통 바탕의 결은 카메라와 함께 움직이고, 긴 화면에서도 경계가 보이지 않는다.
+  const paper=$('paper'), grain=$('grain');
+  paper.style.setProperty('--start',pw+'px');
+  paper.style.setProperty('--stock',pw+'px');
+  paper.style.setProperty('--high',H+'px');
+  const tile = 3*H, mid = paper.offsetWidth/2;
+  const span = Math.ceil(mid/tile);
+  grain.style.left=(mid-(span+.5)*tile)+'px';
+  if(grain.childElementCount!==span*2+1)grain.innerHTML='<i></i>'.repeat(span*2+1);
+  grain.style.transform=span%2?'scaleX(-1)':'none';
+  POS = {main: [0, 0], maria: [-gap - pw, 0], vittorio: [W + gap + pw - W, 0], music: [-gap - W, 0]};
+  tellAll({box: {W, H, pw, ext, b}});
+  if (!busy && at !== 'news') $('cam').style.transform = T(POS[at]);
+}
+const side = id => { if (id === 'maria' || id === 'music') for (const k of ['maria', 'music']){ const s = $(k).style; s.opacity = k === id ? 1 : 0; s.pointerEvents = k === id ? '' : 'none'; s.zIndex = k === id ? 1 : 0; } };
+const T = p => `translate3d(${-p[0]}px,${-p[1]}px,0)`;
+const say = (id, m) => { try { $(id).contentWindow.postMessage(m, '*'); } catch (e) {} };
+const tellAll = m => PAGES.forEach(id => say(id, m));
+
+/* 페이지 불러오기: 보이는 것부터, 나머지는 뒤에서 미리 */
+const ready = {}, waiting = {};
+function load(id){ const f = $(id); if (!f.src) f.src = id + '.html' + (M ? '?m=1' : ''); return ready[id] ? Promise.resolve() : new Promise(r => { (waiting[id] = waiting[id] || []).push(r); setTimeout(r, 6000); }); }
+async function preload(){ for (const id of ['music', 'maria', 'vittorio', 'news', 'main']) if (id !== at) await load(id); }
+
+const last = () => at === 'news' ? under : at;
+let under = 'main';                                                  // 신문 아래에 깔려 있는 페이지
+async function move(n, s = ''){
+  if (busy){ next = [n, s]; return; }
+  if (n === at){ if (s !== sub){ sub = s; say(n, {sub: s}); } return; }
+  if ((at === 'maria' && n === 'music') || (at === 'music' && n === 'maria')){ next = [n, s]; n = 'main'; s = ''; }   // 같은 자리라서 첫 페이지를 거쳐 간다
+  busy = true; const from = at; await load(n); at = n; sub = s; say(n, {sub: s});
+  const D = still ? 1 : MOVE; say(from, {leave: n}); side(n);
+  const end = a => new Promise(r => { a.onfinish = r; a.oncancel = r; });
+  if (from === 'news' || n === 'news'){
+    const N = $('news'), open = n === 'news', K = ['translateY(101%)', 'translateY(0)'];
+    if (!open && under !== n){ under = n; $('cam').style.transform = T(POS[n]); }
+    if (open) under = from;
+    N.style.visibility = 'visible';
+    const a = N.animate({transform: open ? K : K.slice().reverse()}, {duration: D, easing: EASE, fill: 'both'}); await end(a);
+    N.style.transform = open ? K[1] : K[0]; if (!open) N.style.visibility = 'hidden'; a.cancel();
+  } else {
+    const a = $('cam').animate({transform: [T(POS[from]), T(POS[n])]}, {duration: D, easing: EASE, fill: 'both'}); await end(a);
+    $('cam').style.transform = T(POS[n]); a.cancel();
+  }
+  busy = false; say(from, {left: 1}); say(n, {arrive: 1}); if (!KEEP_PLAYING) say(from, {stop: 1});
+  try { $(n).contentWindow.focus(); } catch (e) {}
+  if (next){ const q = next; next = null; move(...q); }
+}
+const url = (p, s) => p === 'main' ? location.pathname + location.search : '#' + p + (s ? '-' + s : '');
+const push = (p, s) => { try { history.pushState(null, '', url(p, s)); } catch (e) {} };
+
+addEventListener('message', e => {
+  const m = e.data; if (!m || !PAGES.includes(m.from)) return;
+  if (m.ready){ ready[m.from] = 1; place(); (waiting[m.from] || []).forEach(f => f()); if (m.from === at && !busy){ say(at, {sub}); say(at, {arrive: 1}); } }
+  if (m.go && !busy && m.from === at && m.go !== at){ push(m.go); move(m.go); }
+  if (m.sub != null && m.from === at && m.sub !== sub){ sub = m.sub; push(at, sub); }
+  if (m.ext) location.href = m.ext;
+  if (m.esc && at !== 'main' && !busy){ push('main'); move('main'); }
+  if (m.playing) PAGES.forEach(id => { if (id !== m.from) say(id, {stop: 1}); });
+});
+addEventListener('popstate', () => move(...parse()));
+addEventListener('resize', () => { if (mobile() !== M){ if (!opening) try { sessionStorage.skipIntro = 1; } catch (e) {} return location.reload(); } place(); });
+addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+if (at === 'news'){ $('news').style.transform = 'none'; $('news').style.visibility = 'visible'; $('cam').style.transform = 'none'; }
+
+/* ── 맨 처음 화면: 캐릭터를 누르면 찰칵, 플래시가 한 번 터지고 첫 페이지가 된다 ── */
+if(new Date().getDay()===5){
+  document.documentElement.classList.add('friday');
+  const img=$('sd').querySelector('img');img.src='img/friday.webp';img.alt='카늘레 두 개와 영수증';
+  $('hit').setAttribute('points','0,0 894,0 894,954 0,954');
+}
+let opening = document.documentElement.classList.contains('intro');
+if (opening){
+  const I = $('intro'), hit = $('hit'), snap = new Audio('music/shutter.mp3'); snap.preload = 'auto'; snap.volume = SHUTTER; $('v').inert = true;
+  const end = () => { opening = false; document.documentElement.classList.remove('intro'); $('cam').style.filter = ''; $('v').inert = false; I.remove(); try { $(at).contentWindow.focus(); } catch (e) {} };
+  const shoot = async () => {
+    if (I.dataset.shot) return; I.dataset.shot = 1; hit.style.pointerEvents = 'none';                // 여러 번 눌러도 한 번만
+    if (!ready.main) await load('main');                                                              // 그림을 다 불러온 다음에 터진다
+    if (SHUTTER) snap.play().catch(() => {});
+    if (still){ I.style.pointerEvents = 'none'; await I.animate({opacity: [1, 0]}, {duration: 700, easing: 'ease', fill: 'forwards'}).finished; return end(); }   // '동작 줄이기'를 켠 사람은 플래시 없이
+    const c = v => Math.max(0, Math.min(1, v)), t0 = performance.now(); let open = false;
+    const f = n => {
+      const t = n - t0, k = c(t / 80);
+      if (!open){ $('pop').style.opacity = k * k * (3 - 2 * k); if (k === 1){ open = true; $('sd').remove(); I.style.background = 'none'; } }
+      else {
+        $('pop').style.opacity = t < 170 ? 1 : Math.pow(1 - c((t - 170) / 1100), 1.9);
+        const x = Math.pow(1 - c((t - 170) / 1700), 2); $('cam').style.filter = x > .004 ? `brightness(${1 + x * .22}) contrast(${1 - x * .12})` : '';
+        if (t > 1270) I.style.pointerEvents = 'none';
+      }
+      t < 1900 ? requestAnimationFrame(f) : end();
+    };
+    requestAnimationFrame(f);
+  };
+  hit.addEventListener('click', shoot);
+  hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); shoot(); } });
+  addEventListener('popstate', () => { if (opening && !I.dataset.shot && parse()[0] !== 'main') end(); });
+}
+side(at === 'music' ? 'music' : 'maria'); place(); load(at).then(() => setTimeout(preload, 400));
+</script>
+</body>
+</html>

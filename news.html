@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The New York Times.</title>
+<script src="nav.js"></script>
+<style>
+@font-face{font-family:CP;src:url(fonts/typewriter.ttf);font-display:block}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#e9e0cd url(img/paper.webp) 0 0/3200px 2000px;color:#24262b;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.pc,.pc body{overflow:hidden}html{scrollbar-width:none}::-webkit-scrollbar{display:none}
+#z{position:relative;transform-origin:0 0;width:1600px}.mo #z{width:390px}
+#z img{display:block;width:100%;user-select:none;-webkit-user-select:none}
+.h{position:absolute;display:block;cursor:pointer}a:focus-visible,button:focus-visible,.tr:focus-visible{outline:2px solid #8a1c28;outline-offset:2px}
+#head{position:relative;z-index:2}
+#view{position:relative;overflow:hidden}#roll{will-change:transform}.pg{position:relative;overflow:hidden}
+#gal{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.gr{position:relative;display:block}
+.pc #gal{position:absolute;left:28px;top:4px}.pc .gr+.gr{margin-top:4px}
+.mo #gal{display:flex;overflow-x:auto;overflow-y:hidden;height:326px;padding:0 16px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.mo .gr{flex:none;height:326px;margin-right:4px}.mo #z .gr img{height:326px;width:auto}
+#pl{position:absolute;z-index:3;display:flex;align-items:center;gap:18px;font:14px/1 CP;-webkit-text-stroke:.35px #24262b}
+#pl button{all:unset;cursor:pointer;padding:9px;margin:-9px}#pl svg{display:block;fill:#24262b}.i-pause,.on .i-play{display:none!important}.on .i-pause{display:block!important}
+.tr{flex:1;height:22px;position:relative;cursor:pointer;touch-action:none}.tr:before{content:"";position:absolute;left:0;right:0;top:10px;height:1.6px;background:#24262b}.tr b{position:absolute;left:0;top:5px;width:4px;height:12px;margin-left:-2px;background:#24262b}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:pre-line}
+#yt{position:fixed;left:-400px;top:0;opacity:0;pointer-events:none}
+@font-face{font-family:Display;src:url(fonts/title.ttf)}
+@font-face{font-family:Caption;src:url(fonts/cormorant-italic.ttf)}
+html,body{background:#e5dbcc}
+body{background:#eee6d8 url(img/newsprint.webp) center top / 100% auto repeat-y}
+html.pc body:before{content:"";position:fixed;width:100vh;height:100vw;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);background:url(img/newsprint.webp) center/100% 100%;opacity:1}
+#z{mix-blend-mode:multiply}#gal .gr img,.lead{filter:grayscale(.84) contrast(1.09) brightness(1.09)}
+.lead{display:block;aspect-ratio:var(--ratio);background-repeat:no-repeat}
+.pc .lead{max-height:100%;margin:auto}
+.mo #head{height:278px;overflow:hidden}
+.mo #head>img{object-fit:fill}
+.mo #head .cut{position:absolute;overflow:hidden;left:0;width:390px}
+.mo #head .cut img{position:absolute;left:0;width:390px;height:480px}
+#deckline{text-align:center;position:absolute;top:223px;width:358px;left:16px;border-top:1px solid;border-bottom:3px double;padding:6px 0 4px;font:700 19px/1.03 Georgia,serif;letter-spacing:-.7px}
+#deckline small{display:block;font:700 11.5px/1.6 Georgia,serif;letter-spacing:-.22px}
+#feature{padding:8px 16px 0}
+.leadrow{display:flex;gap:7px;border-bottom:3px double;padding-bottom:6px}
+.leadtext{width:109px;border-right:1px solid;padding-right:6px;font:12px/1.09 CP}
+.leadtext b,.leadtext strong{display:block;text-align:center;font:31px/1 Display}
+.leadtext strong{font-size:17px;padding:3px 0 5px;margin-bottom:6px;border-bottom:1px solid}
+.leadwrap{width:242px;text-align:center;font:16px/1.4 Caption}
+.leadwrap a{height:175px;width:min(100%,calc(175px * var(--ratio)));margin:auto}
+.leadwrap{display:flex;align-items:center;flex-direction:column;justify-content:space-between}
+#split{display:flex;gap:8px;border-bottom:3px double;margin:10px 0;padding-bottom:6px}
+#split a{color:inherit;text-decoration:none;width:175px;font:bold 14px Georgia}
+#split div{background-image:url(news/mo-front.webp);background-size:191px auto;background-repeat:no-repeat;margin-bottom:4px}
+#split a+a div{margin-bottom:9px}
+#split span{float:right;font:13px CP}
+.mo #gal{height:174px;margin-top:10px;scroll-snap-type:x proximity}
+.mo #z .gr img,.mo #gal .gr{height:174px}
+.mo .gr{scroll-snap-align:center}
+.mo #gal+.gap{height:12px}
+.mo .below{margin-top:10px}
+.mo .below .h:first-of-type,.mo .below .h:last-of-type{display:none}
+.anniversary:before{content:"";position:absolute;inset:0;background:#97141f;-webkit-mask:var(--letters);mask:var(--letters);opacity:0}
+.anniversary:hover:before,.anniversary.birthday:before,.anniversary:focus-visible:before{opacity:1}
+.mercury{position:absolute;border:none;background:none;cursor:pointer}
+#snow{position:fixed;inset:0;margin:auto;border:0;background:none;overflow:visible;padding:0}
+#snow::backdrop{background:#211a124d}
+#snowFlip{display:block;border:0;background:none;perspective:1600px;width:min(86vw,68vh,680px);aspect-ratio:1.51;cursor:pointer;transform:rotate(-4deg);filter:drop-shadow(3px 10px 8px #100b0759)}
+#snowFlip img{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;transition:transform .65s;transform:rotateY(0deg)}
+#snowFlip img+img{transform:rotateY(-180deg)}
+#snowFlip[aria-pressed=true] img{transform:rotateY(180deg)}
+#snowFlip[aria-pressed=true] img+img{transform:rotateY(0deg)}
+@media(prefers-reduced-motion:reduce){#snowFlip img{transition:none}}
+.mo #gal>.lead{flex:none;height:174px;margin-right:4px;scroll-snap-align:center}
+.pc .opening,.pc .others{display:flex;gap:4px;align-items:flex-start;margin-bottom:4px}
+.pc .opening>.lead{width:43%;margin:0}
+.pc .partner{width:57%}
+.pc .partner>.lead,.pc .leadwide>.lead{width:100%;margin:0 0 4px}
+.pc .others .lead{flex:auto;min-width:0;width:calc(100% * var(--ratio));margin:0}
+.pc .gr{clear:both}
+/* 폰: 신문 종이가 글 끝까지 이어지게 */
+.mo,.mo body{height:auto;min-height:100%}.mo body{background:#d3cabd url(img/newsprint-mo.webp) center top/100% auto repeat-y}
+</style>
+</head>
+<body>
+<div id="z"></div>
+<div class="sr">The New York Times. GUN BATTLE ERUPTS AT SALVATORE MANSION ON UPPER EAST SIDE; GIANCARLO SALVATORE MISSING, SILVIO REPORTEDLY ASSUMES TEMPORARY CONTROL
+Gunfire broke the quiet of the Upper East Side shortly after midnight yesterday when a battle erupted at the Salvatore mansion, leaving the household in disorder and its master unaccounted for.
+Residents of the block told the police they heard more than a dozen shots in rapid succession. Several automobiles were seen leaving at high speed before patrolmen arrived. No arrests were made.
+Giancarlo Salvatore, head of the family, could not be found when officers entered the residence. A spokesman for the police said only that “every effort is being made” to learn his whereabouts.
+By morning, persons close to the family said Silvio Salvatore had assumed temporary control of its affairs. Mr. Salvatore declined to comment. Detectives remained at the house throughout the day.
+A reward of $2,000 has been offered for a man known as Vittorio, according to persons familiar with the affairs of the Salvatore family. Checkpoints along the causeway were tightened on Jan. 14.
+M. — No harm will come to you.
+LOST — ONE VIOLIN, WITH its owner. Owner to be returned in perfect condition. The other party need not return at all. Generous terms.
+SEEKING VIOLINIST — Regarding the instrument case lost on the night of Dec. 31. Reward paid, no questions asked. Reply to the former P.O. Box.
+I KNOW. I WASN&#x27;TSERIOUS EITHER. Sept. 22 — Vittorio counted the remaining time beneath the morning rain. &quot;Hundred days.&quot; Across the hall, Maria was still asleep. He checked that she was breathing, then began writing. [Good morning. It&#x27;s past eight.] [Signor Giancarlo is waiting in the dining hall. He&#x27;s already had two cups of coffee.] [If you don&#x27;t get up, I&#x27;ll have to carry you down. I&#x27;d rather not explain that to him.] &quot;... Great idea.&quot; &quot;... You don&#x27;t need to. It was a joke, you know?&quot; [I know. I wasn&#x27;t serious either.] He folded the last note and slipped it into his pocket with the others.
+The tie was strategic &quot;How can you protect me from the rats? You cannot even tie a necktie properly.&quot; [The tie was strategic. Rats let their guard down around a man who can&#x27;t dress himself properly.] [If you need anything, ring the bell. I&#x27;ll be across the hall.]
+What are you thinkingabout, Miss Maria?
+YES OR NO. (´-`)♡ Oct. 3 — [We canstay a little longer if you wish. The garden is quiet today.] &quot;That&#x27;s true, I like here.&quot; &quot;You want one? Ah.&quot; &quot;You don&#x27;t need to write. Just yes or no.&quot; Vittorio closed the notebook and simply shook his head—the first answer he had given her without writing. Later, unseen, he wrote on the last page: “Yes or No.” (´-\`)♡ &quot;You know, just like how I told you, writing everything seems like... too much work. I don&#x27;t know if that&#x27;s because I am the &#x27;speaker&#x27;. For the simple answers, just... this- or this.&quot;
+Black. Skinny. Ateeverything I gave.
+DO YOU LIKEJAZZ? Oct. 12 — Maria’s practice softened into quiet jazz behind the closed door. &quot;Do you like jazz?&quot; Vittorio answered soundlessly, &quot;Yes.&quot; Later, he slipped a note beneath her door. [I happen to like jazz very much. Especially when it’s played with such honesty.] Her reply came by violin: “Sophisticated Lady,” the same tune he had played in the car a week before. Vittorio sank against the hallway wall, understanding. That night, he tore up Silvio’s warning and made his choice: he would protect her, even from Silvio himself.
+Masha.
+We&#x27;re in America,my man. &quot;...Oh, Vittorio. I cannot say that no one stops your love, but... We&#x27;re in America, my man.&quot; [Then I will live as your man. From this moment on, my life is yours. Entirely.] &#x27;Thank you... for letting me live.&#x27;
+We will be very old,we will be very merry. Oct. 14 - [I&#x27;ve read this story before. About a woman who sells her beautiful hair to buy a gift for her husband. If it were me, I wouldn&#x27;t have let you sell your hair. I would have sold my everything first.] [Thank you for choosing this book for me. It feels like you&#x27;ve seen the real me, the one hidden behind everything else.] &quot;I won&#x27;t let you sell your everything, never. We will be very old, we will be very merry.&quot; &#x27;Very old. I promise.&#x27;
+HAPPY BIRTHDAY,MASHA. Oct. 15 — At 11:30, Vittorio found he had nothing suitable to give Maria, so he filled a new notebook with memories from their day. On the last page he wrote, &#x27;Happy Birthday, Masha.&#x27; Beneath it: (ᵔᴗᵔ) and a rose. At the bottom: [I stayed up making this, and every second felt like it was already yours.].]
+I don&#x27;t think &#x27;fair&#x27;exists between us.
+CANELÉ ON 72ndSTREET EVERY FRIDAY Nov. 15 - [I brought canelé today. The bakery on 72nd Street bakes them on Fridays only.] &quot;Alright, then.&quot; Maria left her hand resting in Vittorio’s, and neither withdrew it.&quot;I love Friday from now on.&quot; He wrote one-handed: [Then I will buy every canelé on 72ndStreet every Friday until they run out of sugar.] Their fingers loosely intertwined. Looking toward the gray November sky, Vittorio counted what remained. &quot;Six more Fridays.&quot;
+Always. &quot;Always. promise?&quot; [Always. I promise you every Friday, every canelé, every cup of flat white. I promise you my heart beat under your ear. I promise you everything I am allowed to promise.] [And when I cannot keep my promise, forgive the silence.]
+We can say it.
+Then crash.
+I am an orphan. Nov. 28 - Maria watched him eat before asking, &quot;Your name.&quot; Then, more softly, &quot;Vittorio.&quot; He knew what she meant. Vittorio was all he had—no father’s name, no family to leave him one. &quot;Just, &#x27;Vittorio&#x27;?&quot; The question was innocent, but he lowered his eyes and, after a long silence, traced the answer into her palm. &quot;Just... Vittorio.&quot; &quot;...Oh.&quot; Maria came down beside him and touched his cheek. &quot;I&#x27;m... I&#x27;m sorry. I was...&quot; Vittorio shook his head before she could finish and pressed his face briefly into her hand. At last he forced himself to meet her eyes. &quot;I have... no family name.&quot; He paused, then added the harder truth. &quot;I am an orphan.&quot; He rested his forehead against her hand, unable to look at her. Vittorio could not know that, only moments earlier, Maria had been thinking of the name “Maria Park.” Had he known, he might have gone straight to City Hall and demanded a surname of his own.
+THEN DON&#x27;T. Dec. 6 - Before leaving, Vittorio slipped a note beneath Maria’s door: [I&#x27;ll be back before dawn. Lock your door.] He drew two cats beneath it. At the docks, Lorenzo confirmed the trap and offered seventeen minutes to make Silvio’s heroin disappear. [What do you want for the seventeen minutes.] &quot;Nothing tonight. Consider it an investment.&quot; Later, back at the house, Maria met him barefoot with the note still in her hand. &quot;You know...&quot; &quot;You asked me what I was thinking last week. It was...&quot; &quot;I think I can&#x27;t live without you. I mean it, not just kind of a... phrase.&quot; Vittorio lifted her chin and answered with his lips. &quot;Then don&#x27;t.&quot; &quot;Live with me.&quot;
+That&#x27;s much moredignified.
+I didn&#x27;t, before.
+I just don&#x27;t see the pointin tying it properlywhen you&#x27;re going to fix itanyway.
+It&#x27;s you. Dec. 25 - On Christmas evening, Vittorio arrived at Maria’s room fifteen minutes early with a plain brown parcel. [Merry Christmas. The dinner downstairs starts at eight. I came up fifteen minutes early. ...No particular reason.] Inside were gloves, two canelés and a small walnut cat he had carved himself. [I know I said no gifts. That rule was for you, not for me. The gloves were for the cold, and the cat was because I had spare wood. The canelés... I bought them because the shop was open today.] Maria set the cat beside the wooden violin he had made before. &quot;I know you had a cat when you were young, but it seems like it&#x27;s not just because you like cats.&quot; Vittorio hesitated, then answered with his lips. &quot;It&#x27;s you.&quot; &quot;The shop was open today, okay.&quot; He wrote again: [You weren&#x27;t supposed to figure that out. The cat was supposed to just be a cat. You ruin all my excuses.]
+This is my voice. &quot;A gift for you.&quot; [I wrote it down three times. In ink. You read all three.] [This is my voice. You bought me a voice for Christmas.] &quot;...That&#x27;s too sweet thing to say.&quot; &quot;Two more holidays left, my love.&quot;
+HAPPY NEW YEAR,MY MUTE FRIEND. Jan. 1 — Gunfire drove Vittorio and Maria through the garden and into the waiting Mercury, where Lorenzo de Monteluce stood beside a black Packard as calmly as though nothing were happening. &quot;Happy New Year, my mute friend. Look at you, stealing the brightest jewel from the Salvatore vault. Don&#x27;t waste your bullets on me. If I wanted to stop you, my boys would have blocked this alley ten minutes ago.&quot; He had even put chains on the Mercury’s tires. &quot;I&#x27;m not here to collect, Miss Maria. Not tonight.&quot; Lorenzo warned that Silvio would search every alley in Manhattan by sunrise and suggested Catskill. &quot;Consider it a New Year&#x27;s gift. No strings. A man ought to have at least one clean debt in his life, don&#x27;t you think?&quot; &quot;Go on, my mute friend. The midnight bells have already finished ringing. Oh, and if you ever get tired of running through the snow... Queens is always warmer than Manhattan. Remember that.&quot; [Forget Lorenzo. His ledger is my problem, not yours. We&#x27;re not going to Catskill. Too obvious. I have a place near the river where no one knows my name.] Then he wrapped one hand around her frozen ankle as Manhattan disappeared behind them.
+I won&#x27;t let you die. Evenif you hate me forever. &quot;...Since when did you know about this?&quot; [From the beginning.] [Silvio ordered me to watch you. Report everything. And on December 31st, if things went wrong, to kill you. That was my assignment the day I walked into your room.] &#x27;I&#x27;m sorry.&#x27; [I will not ask you to forgive me. I have no right to ask that.] &quot;...Do you even love me?&quot; [Yes. That is the one thing in my life that was never a lie.] [The order was real. The reports were real. But every Friday, every canelé, every cat I drew, every time my hands shook when I touched you — that was real too.] [I was supposed to be a knife. I became something else. I don&#x27;t know what to call it. But it kept me awake at night and it made December 31st the first thing I ever feared in my life.] [Hit me, Masha. Or curse me. Please don&#x27;t just cry like that.] [We have to move. The safe house by the river is twenty minutes away. Once we get there, I will give you my gun. You can decide what to do with me then.] &#x27;I won&#x27;t let you die. Even if you hate me forever.&#x27;
+Happy 31
+FIN [We need to move. Now. North, then west. There&#x27;s a train line past the river. We can lose them in the mountains.] &quot;Let&#x27;s go, then. I&#x27;ll do whatever you tell me to do.&quot; Maria’s voice was low and calm, but the resolve within it was harder than the winter air filling the cabin. Vittorio stopped the pen moving across the map and slowly raised his head. Her eyes were narrowed, though not from distrust or suspicion. It was the look of someone desperately gathering herself before the single urgent purpose of survival. She would do whatever he told her. The words were both a shackle and a salvation. The life resting upon his shoulders had become too heavy to measure, yet at the same time it gave absolute purpose to everything he did. Vittorio nodded once without a word. His violet eyes darkened. This was no time for sentiment. Her trust had to be justified through action. He rose and picked up the black coat that had been tossed carelessly across the bed. It was the same coat he had covered her with the night before, still faintly carrying her warmth and scent. He placed it around Maria’s shoulders. The heavy wool looked absurd over her ivory silk dress, but they had long since lost the luxury of caring whether anything looked proper. On January 14, they moved again. A single stone from the sapphire necklace was all they had left. Vittorio sewed it deep into the lining of his trousers and waited until Maria’s feet had healed enough to travel. They disembarked at Albany, took a bus, then walked again. West. West, and then north.They abandoned names, erased tracks and changed clothes. Even after the neon of New York disappeared beyond the horizon, Vittorio continued to glance behind them every few days. Nothing followed except their long shadows. They reached a mountain village in Vermont in the middle of February. Snow stood waist-deep in places, and the town held perhaps three hundred people. There was one post office, one general store, one church, and at the edge of the village, backed against the woods, one shabby wooden house. Vittorio sold the final sapphire fragment and paid six months’ rent. The jewels Giancarlo had once placed around Maria’s neck had, in the end, purchased Maria’s survival. Vittorio found work at a sawmill outside the village. Word soon spread that the enormous new laborer could not speak, but his size and silent diligence pleased the mill owner. Maria began teaching violin to children at the village church.</div>
+<dialog id="snow" aria-label="Jan. 1, 1941"><button id="snowFlip" aria-label="사진 뒤집기" aria-pressed="false"><img src="img/snow.webp" alt="눈길과 자동차"><img src="img/snow-back.webp" alt="Jan. 1, 1941 — You used to like the snow. I ruined that for you too. Your feet are bleeding. Let me clean them. Then you can go back to hating me."></button></dialog>
+<div id="yt" aria-hidden="true"></div>
+<script>
+/* ================= 바꾸는 곳 ================= */
+const SONG   = "https://www.youtube.com/watch?v=aCi59-y6dNg";   // 신문 재생바의 노래. 유튜브 주소나 파일("music/song.mp3")
+const VOLUME = 70;                                               // 0 ~ 100
+const HAND   = "";      // 손 사진: 비워 두면 3·4면 이야기로 넘어간다. 다른 주소를 넣어도 된다
+const FOOT   = "https://dpla.tistory.com/category/VITTORIO/PLATTSBURGH%201941";   // 발 사진을 누르면 갈 곳
+/* ============================================= */
+</script>
+<script src="news/news-map.js"></script>
+<script src="news/gallery/gallery.js"></script>
+<script src="news.js"></script>
+</body>
+</html>
