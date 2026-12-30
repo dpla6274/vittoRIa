@@ -22,13 +22,6 @@ function fit(){
 function titleFit(){
   const t = $('t'), max = MO ? 76 : Math.min(172, V * .2), min = MO ? 40 : 60;
   let f = max; for (;;){ t.style.fontSize = f + 'px'; const lines = Math.round(t.offsetHeight / (f * .93)); if ((lines <= 2 && t.scrollWidth <= t.clientWidth + 1) || f <= min) break; f -= MO ? 2 : 4; }
-  // 두 줄로 균형을 맞춘 제목은 실제 활자 폭에 맞춰 목록 버튼을 붙인다.
-  if (!MO && t.textContent){
-    const range = document.createRange();
-    range.selectNodeContents(t);
-    const box = t.getBoundingClientRect();
-    if (box.width) $('songs').style.left = Math.min(100, 100 * (range.getBoundingClientRect().right - box.left) / box.width + 1) + '%';
-  }
   noteFit();
 }
 /* 글이 줄에 딱 맞게 끝나도록 종이 안의 높이를 32px(한 줄) 단위로 */
@@ -124,9 +117,13 @@ function showTrack(i, dir = 0){
 showTrack(0);
 document.fonts.ready.then(titleFit);
 
-/* 제목은 첫 페이지로, 옆 버튼은 곡 목록만 연다. */
-const songs = $('songs');
+/* 제목은 첫 페이지로. 곡 번호와 가수명에서 목록을 연다. */
+const songs = $('a');
+let hideSongs, hoverOnly = false;
 function setList(open){
+  clearTimeout(hideSongs);
+  if (!open) hoverOnly = false;
+  if (open === col.classList.contains('list')) return;
   col.classList.toggle('list', open);
   songs.setAttribute('aria-expanded', String(open));
   $('l').toggleAttribute('inert', !open);
@@ -141,7 +138,26 @@ function closeList(){
   if ($('l').contains(document.activeElement)) songs.focus({preventScroll:true});
   setList(false);
 }
-songs.addEventListener('click', () => setList(!col.classList.contains('list')));
+songs.addEventListener('pointerenter', e => {
+  if (e.pointerType !== 'mouse' || e.buttons) return;
+  if (!col.classList.contains('list')) hoverOnly = true;
+  setList(true);
+});
+songs.addEventListener('click', e => {
+  if (hoverOnly && e.detail) { hoverOnly = false; return; }
+  setList(!col.classList.contains('list'));
+});
+// 재생 바를 지나 목록까지 마우스를 옮겨도 닫히지 않는다.
+col.addEventListener('pointerenter', () => clearTimeout(hideSongs));
+col.addEventListener('pointerleave', e => {
+  if (e.pointerType === 'mouse' && hoverOnly) hideSongs = setTimeout(closeList, 180);
+});
+$('t').addEventListener('pointerenter', e => {
+  if (e.pointerType === 'mouse' && hoverOnly) closeList();
+});
+document.addEventListener('pointerdown', e => {
+  if (col.classList.contains('list') && !e.target.closest('#a,#l,.bar')) closeList();
+});
 window.escBusy = () => col.classList.contains('list');
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && col.classList.contains('list')){ closeList(); songs.focus({preventScroll:true}); }
@@ -262,7 +278,7 @@ function toggle(){ if (playing){ byHand = true; P.pause(); setPlaying(false); } 
 /* 브라우저가 소리를 막으면, 화면을 처음 누를 때 시작한다 */
 function begin(){
   arm('play'); spin(true); warm(); clearTimeout(poke); setTimeout(() => { if (!playing && !byHand) play(cur); }, calm ? 0 : 1300);      // 바늘이 내려앉으면 소리가 난다
-  const first = e => { if (!playing && !byHand && !(e.target.closest && e.target.closest('#disc,#arm,#now,#l,button'))) play(cur); };
+  const first = e => { if (!playing && !byHand && !(e.target.closest && e.target.closest('#disc,#arm,#now,#l,.bar,button'))) play(cur); };
   poke = setTimeout(() => { if (!playing && !byHand) document.addEventListener('pointerup', first, {once: true}); }, 3800);
 }
 $('bPlay').onclick = toggle; $('bNext').onclick = () => step(1);
@@ -271,12 +287,57 @@ document.addEventListener('keydown', e => { if (e.key === ' ' && !e.target.close
 
 /* ── 재생바 ── */
 const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + pad(s % 60); };
-function paint(){ if (!P.ok()) return; const d = P.dur() || 0, t = P.time() || 0, k = d ? Math.min(1, t / d) : 0; if (t > 2) errs = 0; if (d && d - t < 1.3 && document.body.classList.contains('show')) screen_(false);
-  $('fill').style.width = $('tick').style.left = k * 100 + '%'; $('tm').textContent = fmt(t) + ' / ' + fmt(d); $('track').setAttribute('aria-valuenow', Math.round(k * 100)); }
-function seekAt(x){ if (!P.ok() || loaded < 0) return; const r = $('track').getBoundingClientRect(); P.seek(Math.min(1, Math.max(0, (x - r.left) / r.width)) * P.dur()); setTimeout(paint, 60); }
-$('track').addEventListener('pointerdown', e => { seekAt(e.clientX); $('track').setPointerCapture(e.pointerId); $('track').onpointermove = v => seekAt(v.clientX); });
-$('track').addEventListener('pointerup', () => $('track').onpointermove = null); $('track').addEventListener('pointercancel', () => $('track').onpointermove = null);
-$('track').addEventListener('keydown', e => { const d = {ArrowRight: 5, ArrowLeft: -5}[e.key]; if (d && P.ok() && loaded >= 0){ P.seek(Math.max(0, P.time() + d)); e.preventDefault(); } });
+const track = $('track');
+let drag = null;
+function position(t, d){
+  const k = d ? Math.max(0, Math.min(1, t / d)) : 0;
+  $('fill').style.width = $('tick').style.left = k * 100 + '%';
+  $('tm').textContent = fmt(t) + ' / ' + fmt(d);
+  track.setAttribute('aria-valuenow', Math.round(k * 100));
+  track.setAttribute('aria-valuetext', $('tm').textContent);
+}
+function paint(){
+  if (drag || !P.ok()) return;
+  const d = P.dur() || 0, t = P.time() || 0;
+  if (t > 2) errs = 0;
+  if (d && d - t < 1.3 && document.body.classList.contains('show')) screen_(false);
+  position(t, d);
+}
+function canSeek(){ return loaded === cur && P.ok() && P.dur() > 0 && Number.isFinite(P.dur()); }
+function previewTime(x){
+  const r = track.getBoundingClientRect();
+  const t = drag.duration * Math.min(1, Math.max(0, (x - r.left) / r.width));
+  position(t, drag.duration);
+  return t;
+}
+function jump(t){
+  const d = P.dur(), s = Math.min(d, Math.max(0, t));
+  P.seek(s);
+  position(s, d);
+  setTimeout(paint, useFile ? 60 : 300);
+}
+track.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || drag || !canSeek()) return;
+  drag = {id:e.pointerId, song:cur, duration:P.dur()};
+  track.setPointerCapture(e.pointerId);
+  previewTime(e.clientX);
+});
+track.addEventListener('pointermove', e => {
+  if (drag && e.pointerId === drag.id) previewTime(e.clientX);
+});
+function finishDrag(e){
+  if (!drag || drag.id !== e.pointerId) return;
+  const commit = e.type === 'pointerup' && cur === drag.song && canSeek();
+  const t = commit ? previewTime(e.clientX) : 0;
+  drag = null;
+  if (commit) jump(t); else paint();
+}
+for (const event of ['pointerup','pointercancel','lostpointercapture']) track.addEventListener(event, finishDrag);
+track.addEventListener('keydown', e => {
+  if (!canSeek()) return;
+  const t = P.time(), target = {ArrowRight:t+5, ArrowLeft:t-5, Home:0, End:P.dur()}[e.key];
+  if (typeof target === 'number'){ e.preventDefault(); jump(target); }
+});
 
 /* ── 음량 7칸 (PC) ── */
 let vol = 5;
