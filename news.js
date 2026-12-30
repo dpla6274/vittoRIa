@@ -53,6 +53,7 @@ function decorate(){
    ad.onclick=()=>{const pop=$('snow');$('snowFlip').setAttribute('aria-pressed','false');pop.showModal()};
    const img=panel.querySelector('img');
    ad.style.setProperty('--ink','url("'+img.src+'") -'+x+'px -'+(y+h+5)+'px / '+img.offsetWidth+'px '+parseFloat(img.style.height)+'px no-repeat');
+   ad.style.setProperty('--cut',(MO?17:2+(h-24)*.93)+'px');      // 광고 위의 구분선은 빼고 테두리부터 붉게
    if(dateKey===1231)ad.classList.add('birthday');
    panel.appendChild(ad)
  }
